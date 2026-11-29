@@ -2,3 +2,13 @@
 button:disabled,.primary:disabled{background:#aaa;cursor:not-allowed;opacity:.8}
 
 [hidden]{display:none!important}
+
+.purchase-section{max-width:1000px;margin:22px auto;padding:0 16px}
+.purchase-section>h2{color:#6755c8;font-size:21px}
+.purchase-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.purchase-card{background:#fff;border:1px solid #e7e1f5;border-radius:16px;padding:18px;box-shadow:0 3px 14px #33205c0a}
+.purchase-card h3{margin:0 0 9px;color:#5e4ab5;font-size:18px}
+.purchase-card p{font-size:14px;line-height:1.7;color:#555;min-height:4.5em}
+.purchase-card a{display:block;text-align:center;text-decoration:none;background:#765fd0;color:#fff;border-radius:24px;padding:12px 14px;font-size:14px;font-weight:700}
+#purchasePlansStatus{font-size:13px;color:#8b3b3b}
+@media(max-width:600px){.purchase-section{margin:16px auto}.purchase-section>h2{font-size:18px}.purchase-card{padding:15px}}
