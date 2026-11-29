@@ -49,7 +49,7 @@ test("public GET returns only public plan fields and no history", async () => {
   assert.equal(result.data.full.enabled, false);
   assert.equal(result.data.full.url, "");
   assert.equal("history" in result, false);
-  assert.equal("updatedBy" in JSON.stringify(result), false);
+  assert.equal(JSON.stringify(result).includes("updatedBy"), false);
 });
 
 test("admin GET requires the injected administrator verifier", async () => {
