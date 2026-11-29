@@ -93,7 +93,7 @@ export function initializeSettings(container) {
         <ul class="history-list">
           ${logs.map(item => `
             <li>
-              <strong>${escapeHtml(item.plan === "standard" ? "通常版" : "完全版")}</strong>
+              <strong>${escapeHtml(item.plan === "standard" ? "通常版" : item.plan === "full" ? "完全版" : "不明なプラン")}</strong>
               <span>${escapeHtml(item.updatedAt || "")}</span>
               <p>変更前：${escapeHtml(item.oldUrl || "未設定")}</p>
               <p>変更後：${escapeHtml(item.newUrl || "未設定")}</p>
@@ -110,19 +110,19 @@ export function initializeSettings(container) {
   form.addEventListener("submit", async event => {
     event.preventDefault();
     const standardUrl = container.querySelector("#standard-url").value.trim();
-    const completeUrl = container.querySelector("#full-url").value.trim();
-    if (!isHttpsUrl(standardUrl) || !isHttpsUrl(completeUrl)) {
+    const fullUrl = container.querySelector("#full-url").value.trim();
+    if (!isHttpsUrl(standardUrl) || !isHttpsUrl(fullUrl)) {
       status.textContent = "購入URLはhttps://から始まる有効なURLを入力してください。";
       return;
     }
     const payload = {
       standard: {
         url: standardUrl,
-        enabled: container.querySelector("#standard-enabled").checked
+        enabled: Boolean(standardUrl) && container.querySelector("#standard-enabled").checked
       },
       full: {
-        url: completeUrl,
-        enabled: container.querySelector("#full-enabled").checked
+        url: fullUrl,
+        enabled: Boolean(fullUrl) && container.querySelector("#full-enabled").checked
       }
     };
     saveButton.disabled = true;
