@@ -6,6 +6,9 @@ on:
       - feature/trial-completion
     paths:
       - "worker/**"
+      - "operator/js/settings.js"
+      - "trial/**"
+      - "notice.html"
       - ".github/workflows/purchase-links-worker.yml"
   pull_request:
     paths:
@@ -23,4 +26,4 @@ jobs:
         with:
           node-version: 22
       - name: Run Worker route tests
-        run: node --test worker/purchase-links.test.mjs
+        run: node --test worker/*.test.mjs
