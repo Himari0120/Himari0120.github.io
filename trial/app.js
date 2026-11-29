@@ -30,8 +30,16 @@ $("filterMain").addEventListener("change",()=>{$("filterSub").innerHTML='<option
 $("filterSub").addEventListener("change",render);
 $("search").addEventListener("input",render);$("sort").addEventListener("change",render);
 
+function refreshTrialLimit(){
+ const submit=$("productForm").querySelector('button[type="submit"]');
+ const reached=state.products.length>=1;
+ submit.disabled=reached;
+ submit.textContent=reached?"登録上限に達しています":"商品を追加する";
+ setStatus("formStatus",reached?"お試し版の商品登録は1件までです。登録済み商品を削除すると、別の商品を登録できます。":"");
+}
 function drawAdmin(){
  const list=$("productList");list.innerHTML="";
+ refreshTrialLimit();
  if(!state.products.length){list.innerHTML='<p class="empty">商品はまだ登録されていません。</p>';return;}
  state.products.forEach(p=>{
   const item=document.createElement("article");item.className="item";
@@ -42,13 +50,15 @@ function drawAdmin(){
 }
 $("productForm").addEventListener("submit",async e=>{
  e.preventDefault();
+ if(state.products.length>=1){setStatus("formStatus","お試し版の商品登録は1件までです。登録済み商品を削除してください。");return;}
  const name=$("name").value.trim(),url=$("amazonUrl").value.trim()||$("rakutenUrl").value.trim()||$("otherUrl").value.trim();
  if(!name||!main.value||!sub.value||!url){alert("商品名・大カテゴリー・中カテゴリー・販売リンクを入力してください。");return;}
  if(!/^https:\/\//i.test(url)){alert("販売リンクはhttps://から始まるURLを入力してください。");return;}
  const file=$("imageFile").files[0];let image="";
  try{if(file)image=await fileData(file);}catch{alert("画像を読み込めませんでした。");return;}
+ const submit=e.target.querySelector('button[type="submit"]');submit.disabled=true;
  state.products.push({id:Date.now()+Math.random(),name,mainCategory:main.value,subCategory:sub.value,description:$("description").value.trim(),image,amazonUrl:$("amazonUrl").value.trim(),rakutenUrl:$("rakutenUrl").value.trim(),otherUrl:$("otherUrl").value.trim(),otherStoreName:$("otherStoreName").value.trim()});
- e.target.reset();updateSub();$("imagePreview").hidden=true;drawAdmin();render();setStatus("formStatus","商品を追加しました。メイン画面で確認できます。");
+ e.target.reset();updateSub();$("imagePreview").hidden=true;drawAdmin();render();setStatus("formStatus","商品を追加しました。お試し版では1件まで登録できます。");
 });
 $("imageFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{$("imagePreview").src=await fileData(f);$("imagePreview").hidden=false;}catch{setStatus("formStatus","画像を読み込めませんでした。");}});
 $("clearAll").addEventListener("click",()=>{if(!confirm("商品・画像・サイト設定・入力内容をすべて消去しますか？この操作は取り消せません。"))return;state=blank();$("productForm").reset();$("siteTitleInput").value=state.settings.title;$("heroFile").value="";$("logoFile").value="";$("imagePreview").hidden=true;drawAdmin();render();setStatus("formStatus","すべてのデータを消去しました。");});
