@@ -73,4 +73,39 @@ function render(){
  products.forEach(p=>{const card=document.createElement("article");card.className="card";const img=p.image?'<img src="'+p.image+'" alt="'+esc(p.name)+'">':'<span>🛍️</span>';card.innerHTML='<div class="photo">'+img+'</div><small>'+esc(p.mainCategory)+' ＞ '+esc(p.subCategory)+'</small><h3>'+esc(p.name)+'</h3><p>'+esc(p.description)+'</p><button type="button" class="detail">詳細・販売先を見る</button>';card.querySelector(".detail").addEventListener("click",()=>{const urls=links(p);$("detailContent").innerHTML='<h2>'+esc(p.name)+'</h2>'+(p.image?'<img class="detail-image" src="'+p.image+'" alt="">':'')+'<p>'+esc(p.description)+'</p>'+urls.map(x=>'<a class="buy" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.label)+'</a>').join("");$("detailDialog").showModal();});$("productGrid").append(card);});
 }
 $("closeDetail").addEventListener("click",()=>$("detailDialog").close());
+
+const PURCHASE_API="https://otoku-navigation-api.keita19711020.workers.dev";
+async function loadPurchasePlans(){
+ const section=$("purchasePlans"),cards=$("purchasePlanCards"),status=$("purchasePlansStatus");
+ if(!section||!cards||!status)return;
+ cards.replaceChildren();status.textContent="購入案内を読み込んでいます。";section.hidden=false;
+ try{
+  const response=await fetch(PURCHASE_API+"/api/public/purchase-links",{cache:"no-store"});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||result.success!==true)throw new Error(result.error||"購入案内を取得できませんでした。");
+  const data=result.data||{};
+  const plans=[
+   {key:"standard",title:"通常版",description:"おトク発見ナビの通常版です。機能・仕様の詳細は購入ページをご確認ください。"},
+   {key:"full",title:"完全版",description:"通常版の全機能に加え、ZIP作成機能を標準搭載。プログラム本体を複製して第三者へ販売できます。"}
+  ];
+  let count=0;
+  plans.forEach(plan=>{
+   const item=data[plan.key];
+   if(item?.enabled!==true)return;
+   let url;
+   try{url=new URL(item.url);}catch{return;}
+   if(url.protocol!=="https:"||url.username||url.password)return;
+   const card=document.createElement("article");card.className="purchase-card";
+   const title=document.createElement("h3");title.textContent=plan.title;
+   const description=document.createElement("p");description.textContent=plan.description;
+   const link=document.createElement("a");link.href="../notice.html?plan="+encodeURIComponent(plan.key);link.textContent="購入前の注意事項を確認する";
+   card.append(title,description,link);cards.append(card);count++;
+  });
+  status.textContent=count?"購入できるプランをご案内しています。":"現在、購入案内を公開しているプランはありません。";
+ }catch(error){
+  status.textContent=error.message||"購入案内を取得できませんでした。";
+ }
+}
+
 $("siteTitleInput").value=state.settings.title;applySettings();drawAdmin();showView();
+loadPurchasePlans();
