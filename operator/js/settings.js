@@ -1,79 +1,141 @@
+import { initializeAuth } from "./auth.js";
+
+const API_BASE = "https://otoku-navigation-api.keita19711020.workers.dev";
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+function isHttpsUrl(value) {
+  if (!value) return true;
+  try {
+    return new URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+async function apiRequest(path, method = "GET", body) {
+  const user = initializeAuth.getCurrentUser();
+  if (!user) throw new Error("管理者ログインが必要です。");
+  const token = await user.getIdToken();
+  const response = await fetch(API_BASE + path, {
+    method,
+    headers: {
+      "Authorization": `Bearer ${token}`,
+      ...(body ? { "Content-Type": "application/json" } : {})
+    },
+    ...(body ? { body: JSON.stringify(body) } : {})
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || result.success !== true) {
+    throw new Error(result.error || "APIとの通信に失敗しました。");
+  }
+  return result;
+}
+
 export function initializeSettings(container) {
   if (!container) return;
-
-  const groups = [
-    {
-      title: "アカウント管理",
-      items: [
-        ["運営者アカウント", "未設定"],
-        ["アカウント権限", "未設定"],
-        ["パスワード再設定", "未設定"],
-        ["復旧コード", "未設定"]
-      ]
-    },
-    {
-      title: "ログイン・認証設定",
-      items: [
-        ["二段階認証", "未設定"],
-        ["セッション有効期限", "未設定"],
-        ["ログイン試行制限", "未設定"],
-        ["不正ログイン検知", "未設定"]
-      ]
-    },
-    {
-      title: "通知・操作管理",
-      items: [
-        ["セキュリティ通知", "未設定"],
-        ["リリース通知", "未設定"],
-        ["操作履歴", "未取得"],
-        ["ログ保存期間", "未設定"]
-      ]
-    },
-    {
-      title: "接続・システム設定",
-      items: [
-        ["HTTPS接続", "未確認"],
-        ["認証サーバー", "未接続"],
-        ["管理API", "未接続"],
-        ["バックアップ接続", "未接続"]
-      ]
-    }
-  ];
 
   container.innerHTML = `
     <section class="management-section">
       <h2>運営者設定</h2>
+      <p class="notice">購入URLは運営者だけが変更できます。保存したURLはお試し版の購入案内に反映されます。</p>
 
-      <p class="notice">
-        認証・設定サーバーは未接続です。
-        この画面ではアカウント情報や認証設定の変更は実行できません。
-      </p>
-
-      ${groups.map(group => `
-        <div class="settings-group">
-          <h3>${group.title}</h3>
-          <div class="dashboard-grid">
-            ${group.items.map(([name, status]) => `
-              <article class="status-card">
-                <h3>${name}</h3>
-                <p>${status}</p>
-              </article>
-            `).join("")}
+      <section class="status-card">
+        <h3>販売プラン・購入URL管理</h3>
+        <p>URLはHTTPSのみ登録できます。URLを空欄にすると、そのプランの購入案内は表示されません。</p>
+        <form id="purchase-links-form">
+          <div class="settings-group">
+            <h3>通常版</h3>
+            <label for="standard-url">購入ページURL</label>
+            <input id="standard-url" type="url" inputmode="url" placeholder="https://..." autocomplete="url">
+            <label><input id="standard-enabled" type="checkbox"> 通常版の購入案内を表示する</label>
           </div>
-        </div>
-      `).join("")}
+          <div class="settings-group">
+            <h3>完全版</h3>
+            <label for="complete-url">購入ページURL</label>
+            <input id="complete-url" type="url" inputmode="url" placeholder="https://..." autocomplete="url">
+            <label><input id="complete-enabled" type="checkbox"> 完全版の購入案内を表示する</label>
+          </div>
+          <button type="submit" id="save-purchase-links">購入URLを保存</button>
+          <p id="purchase-links-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
 
-      <div class="status-card">
-        <h3>安全管理ルール</h3>
-        <ul>
-          <li>パスワードや秘密情報をブラウザ側に保存しない</li>
-          <li>二段階認証を導入する</li>
-          <li>一定時間操作がなければセッションを終了する</li>
-          <li>ログイン失敗回数を制限する</li>
-          <li>復旧コードは安全な方法で保管する</li>
-          <li>重要な操作を監査履歴に記録する</li>
-        </ul>
-      </div>
+      <section class="status-card">
+        <h3>購入URLの変更履歴</h3>
+        <div id="purchase-links-history"><p>履歴を読み込んでいます。</p></div>
+      </section>
     </section>
   `;
+
+  const form = container.querySelector("#purchase-links-form");
+  const status = container.querySelector("#purchase-links-status");
+  const history = container.querySelector("#purchase-links-history");
+  const saveButton = container.querySelector("#save-purchase-links");
+
+  async function loadSettings() {
+    status.textContent = "購入URLを読み込んでいます。";
+    try {
+      const result = await apiRequest("/api/admin/purchase-links");
+      const data = result.data || {};
+      container.querySelector("#standard-url").value = data.standard?.url || "";
+      container.querySelector("#standard-enabled").checked = data.standard?.enabled === true;
+      container.querySelector("#complete-url").value = data.complete?.url || "";
+      container.querySelector("#complete-enabled").checked = data.complete?.enabled === true;
+      status.textContent = "";
+      const logs = Array.isArray(result.history) ? result.history : [];
+      history.innerHTML = logs.length ? `
+        <ul class="history-list">
+          ${logs.map(item => `
+            <li>
+              <strong>${escapeHtml(item.plan === "standard" ? "通常版" : "完全版")}</strong>
+              <span>${escapeHtml(item.updatedAt || "")}</span>
+              <p>変更前：${escapeHtml(item.oldUrl || "未設定")}</p>
+              <p>変更後：${escapeHtml(item.newUrl || "未設定")}</p>
+              <small>変更者：${escapeHtml(item.updatedBy || "")}</small>
+            </li>
+          `).join("")}
+        </ul>` : "<p>変更履歴はありません。</p>";
+    } catch (error) {
+      status.textContent = error.message;
+      history.innerHTML = "<p>変更履歴を取得できませんでした。</p>";
+    }
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const standardUrl = container.querySelector("#standard-url").value.trim();
+    const completeUrl = container.querySelector("#complete-url").value.trim();
+    if (!isHttpsUrl(standardUrl) || !isHttpsUrl(completeUrl)) {
+      status.textContent = "購入URLはhttps://から始まる有効なURLを入力してください。";
+      return;
+    }
+    const payload = {
+      standard: {
+        url: standardUrl,
+        enabled: container.querySelector("#standard-enabled").checked
+      },
+      complete: {
+        url: completeUrl,
+        enabled: container.querySelector("#complete-enabled").checked
+      }
+    };
+    saveButton.disabled = true;
+    status.textContent = "保存しています。";
+    try {
+      await apiRequest("/api/admin/purchase-links", "POST", payload);
+      await loadSettings();
+      status.textContent = "購入URLを保存しました。";
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      saveButton.disabled = false;
+    }
+  });
+
+  loadSettings();
 }
