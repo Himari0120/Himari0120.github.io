@@ -11,7 +11,8 @@ function escapeHtml(value) {
 function isHttpsUrl(value) {
   if (!value) return true;
   try {
-    return new URL(value).protocol === "https:";
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password;
   } catch {
     return false;
   }
@@ -56,9 +57,9 @@ export function initializeSettings(container) {
           </div>
           <div class="settings-group">
             <h3>完全版</h3>
-            <label for="complete-url">購入ページURL</label>
-            <input id="complete-url" type="url" inputmode="url" placeholder="https://..." autocomplete="url">
-            <label><input id="complete-enabled" type="checkbox"> 完全版の購入案内を表示する</label>
+            <label for="full-url">購入ページURL</label>
+            <input id="full-url" type="url" inputmode="url" placeholder="https://..." autocomplete="url">
+            <label><input id="full-enabled" type="checkbox"> 完全版の購入案内を表示する</label>
           </div>
           <button type="submit" id="save-purchase-links">購入URLを保存</button>
           <p id="purchase-links-status" role="status" aria-live="polite"></p>
@@ -84,8 +85,8 @@ export function initializeSettings(container) {
       const data = result.data || {};
       container.querySelector("#standard-url").value = data.standard?.url || "";
       container.querySelector("#standard-enabled").checked = data.standard?.enabled === true;
-      container.querySelector("#complete-url").value = data.complete?.url || "";
-      container.querySelector("#complete-enabled").checked = data.complete?.enabled === true;
+      container.querySelector("#full-url").value = data.full?.url || "";
+      container.querySelector("#full-enabled").checked = data.full?.enabled === true;
       status.textContent = "";
       const logs = Array.isArray(result.history) ? result.history : [];
       history.innerHTML = logs.length ? `
@@ -109,7 +110,7 @@ export function initializeSettings(container) {
   form.addEventListener("submit", async event => {
     event.preventDefault();
     const standardUrl = container.querySelector("#standard-url").value.trim();
-    const completeUrl = container.querySelector("#complete-url").value.trim();
+    const completeUrl = container.querySelector("#full-url").value.trim();
     if (!isHttpsUrl(standardUrl) || !isHttpsUrl(completeUrl)) {
       status.textContent = "購入URLはhttps://から始まる有効なURLを入力してください。";
       return;
@@ -119,9 +120,9 @@ export function initializeSettings(container) {
         url: standardUrl,
         enabled: container.querySelector("#standard-enabled").checked
       },
-      complete: {
+      full: {
         url: completeUrl,
-        enabled: container.querySelector("#complete-enabled").checked
+        enabled: container.querySelector("#full-enabled").checked
       }
     };
     saveButton.disabled = true;
