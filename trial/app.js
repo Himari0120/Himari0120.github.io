@@ -44,7 +44,7 @@ function drawAdmin(){
  state.products.forEach(p=>{
   const item=document.createElement("article");item.className="item";
   item.innerHTML=(p.image?'<img src="'+p.image+'" alt="">':'')+'<div class="item-info"><b>'+esc(p.name)+'</b><small>'+esc(p.mainCategory)+' ＞ '+esc(p.subCategory)+'</small></div><button type="button" class="remove">削除</button>';
-  item.querySelector(".remove").addEventListener("click",()=>{if(!confirm("「"+p.name+"」を削除しますか？"))return;state.products=state.products.filter(x=>x.id!==p.id);drawAdmin();render();});
+  item.querySelector(".remove").addEventListener("click",()=>{if(!confirm("「"+p.name+"」を削除しますか？"))return;state.products=state.products.filter(x=>x.id!==p.id);$("imageFile").value="";$("imagePreview").removeAttribute("src");$("imagePreview").hidden=true;drawAdmin();render();});
   list.append(item);
  });
 }
