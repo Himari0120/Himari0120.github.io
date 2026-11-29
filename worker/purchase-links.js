@@ -129,7 +129,9 @@ export async function handlePurchaseLinksRoute(request, env, options = {}) {
     } catch {
       identity = null;
     }
-    if (!identity || typeof identity.uid !== "string" || !identity.uid) {
+    if (!identity || typeof identity.uid !== "string" || !identity.uid
+      || identity.role !== "admin" || typeof env.ADMIN_UID !== "string"
+      || identity.uid !== env.ADMIN_UID) {
       return json({ success: false, error: "Administrator access is required." }, 401, headers);
     }
   }
