@@ -75,7 +75,7 @@ History item shape:
 
 1. Add these routes to the existing Worker before its final not-found response.
 2. Preserve the existing CORS handling for GitHub Pages at `https://himari0120.github.io`, including the Authorization and Content-Type preflight headers used by the operator console.
-3. Import `handlePurchaseLinksRoute` from `./purchase-links.js` and call it from the existing Worker router before its final 404 response. Pass the existing Firebase administrator verifier as `options.verifyAdmin`; it must return an authorized administrator identity with a `uid` or return null. Do not implement a parallel authentication system.
+3. Import `handlePurchaseLinksRoute` from `./purchase-links.js` and call it from the existing Worker router before its final 404 response. Pass the existing Firebase administrator verifier as `options.verifyAdmin`; it must return an identity with `role: "admin"` and a `uid` exactly matching `env.ADMIN_UID`, or return null. The route independently enforces both the role and UID match. Do not implement a parallel authentication system.
 4. Use the existing `PROGRAM_DATA` binding. No Firestore collection, D1 database, or additional KV namespace is required.
 5. Set `PURCHASE_LINKS_ALLOWED_ORIGINS` to a comma-separated allowlist containing the deployed GitHub Pages origin(s). The default is `https://himari0120.github.io`.
 6. Verify admin GET, admin POST, history append, public GET, blank URL, disabled plan, invalid HTTP URL, non-admin token, and missing Authorization.
