@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>おトク発見ナビ｜通常版ログイン</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#f3efff,#fff4f8);font-family:system-ui,"Noto Sans JP",sans-serif;color:#333}
+main{width:min(100%,440px);background:#fff;border-radius:20px;padding:28px;box-shadow:0 10px 35px #4b387a18}
+h1{font-size:23px;color:#6755c8;margin:0 0 8px;text-align:center}p{line-height:1.7;font-size:14px;color:#777;text-align:center}
+label{display:block;font-weight:600;font-size:13px;margin:18px 0 6px}input{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;font:inherit}
+button{width:100%;padding:13px;margin-top:14px;border:0;border-radius:25px;background:#7963d8;color:white;font-weight:bold;font-size:15px;cursor:pointer}
+button.secondary{background:#f1edff;color:#6755c8}button:disabled{opacity:.5}
+.status{min-height:24px;font-size:13px;text-align:center;color:#6755c8;margin-top:14px}.view{display:none}.view.active{display:block}.legal{font-size:11px}
+</style>
+</head>
+<body>
+<main>
+<h1>おトク発見ナビ</h1><p>通常版 購入者専用</p>
+<section id="login" class="view active">
+<h2>ログイン</h2>
+<label for="email">メールアドレス</label><input id="email" type="email" autocomplete="email" required>
+<label for="password">パスワード</label><input id="password" type="password" autocomplete="current-password" required>
+<button id="loginBtn" disabled>ログイン</button>
+<button class="secondary" id="toRegister">新規アカウント登録</button>
+<button class="secondary" id="toReset">パスワードを忘れた場合</button>
+</section>
+<section id="register" class="view">
+<h2>購入者アカウント登録</h2>
+<label for="regEmail">メールアドレス</label><input id="regEmail" type="email" autocomplete="email">
+<label for="regPass">パスワード（8文字以上）</label><input id="regPass" type="password" autocomplete="new-password">
+<label for="regPass2">パスワード確認</label><input id="regPass2" type="password" autocomplete="new-password">
+<button id="registerBtn" disabled>アカウントを作成</button><button class="secondary" data-back>ログインに戻る</button>
+</section>
+<section id="reset" class="view">
+<h2>パスワード再設定</h2><p>登録済みメールアドレスに再設定メールを送信します。</p>
+<label for="resetEmail">メールアドレス</label><input id="resetEmail" type="email" autocomplete="email">
+<button id="resetBtn" disabled>再設定メールを送信</button><button class="secondary" data-back>ログインに戻る</button>
+</section>
+<section id="verify" class="view">
+<h2>メール確認</h2><p>確認メールを送信しました。メール内のリンクを確認し、認証を完了してください。</p>
+<button id="checkVerify" disabled>認証状態を確認</button><button class="secondary" id="resendVerify" disabled>確認メールを再送</button><button class="secondary" id="logoutBtn" disabled>ログアウト</button>
+</section>
+<div id="status" class="status" role="status" aria-live="polite"></div>
+<p class="legal">本ページは通常版購入者向け認証画面の開発用骨組みです。認証処理・ライセンス確認・アクセス制御が未接続のため、まだ利用できません。</p>
+</main>
+<script>
+const views=[...document.querySelectorAll('.view')],status=document.getElementById('status');
+function show(id){views.forEach(v=>v.classList.toggle('active',v.id===id));status.textContent='';}
+document.getElementById('toRegister').onclick=()=>show('register');
+document.getElementById('toReset').onclick=()=>show('reset');
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show('login'));
+function validEmail(v){return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(v)}
+function validate(){document.getElementById('loginBtn').disabled=!(validEmail(email.value)&&password.value.length>=8);document.getElementById('registerBtn').disabled=!(validEmail(regEmail.value)&&regPass.value.length>=8&&regPass.value===regPass2.value);document.getElementById('resetBtn').disabled=!validEmail(resetEmail.value)}
+['email','password','regEmail','regPass','regPass2','resetEmail'].forEach(id=>document.getElementById(id).addEventListener('input',validate));
+['loginBtn','registerBtn','resetBtn','checkVerify','resendVerify','logoutBtn'].forEach(id=>document.getElementById(id).onclick=()=>{status.textContent='認証システム未接続です。Firebase環境設定後に処理を有効化します。'});
+</script>
+</body>
+</html>
