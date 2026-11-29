@@ -11,19 +11,23 @@ This project keeps the Cloudflare Worker source in the Cloudflare dashboard. Thi
 - Reuse the Worker’s existing administrator verification. The effective rule is the same as `GET /api/admin/status`: authenticated Firebase user, administrator role, and UID matching `env.ADMIN_UID`.
 - Public requests must never receive history, administrator identity, or private settings.
 
-## KV keys
+## KV storage
 
-- `sales:purchase-links`: current plan settings.
-- `sales:purchase-links:history`: most recent 100 changes.
+- One KV key: `sales:purchase-links:v1`.
+- The value is a single JSON object containing both current settings and the most recent 100 history entries. This avoids partial updates from separate settings/history writes.
+- Binding: existing `PROGRAM_DATA` KV namespace.
 
 Plan keys are exactly `standard` and `full`. Do not use `complete`; the public notice page uses `full`.
 
-Stored settings shape:
+Stored record shape:
 
 ```json
 {
-  "standard": { "url": "https://...", "enabled": true },
-  "full": { "url": "https://...", "enabled": false }
+  "data": {
+    "standard": { "url": "https://...", "enabled": true },
+    "full": { "url": "https://...", "enabled": false }
+  },
+  "history": []
 }
 ```
 
@@ -71,9 +75,11 @@ History item shape:
 
 1. Add these routes to the existing Worker before its final not-found response.
 2. Preserve the existing CORS handling for GitHub Pages at `https://himari0120.github.io`, including the Authorization and Content-Type preflight headers used by the operator console.
-3. Use the existing `PROGRAM_DATA` binding. No Firestore collection, D1 database, or additional KV namespace is required.
-4. Verify admin GET, admin POST, history append, public GET, blank URL, disabled plan, invalid HTTP URL, non-admin token, and missing Authorization.
-5. Confirm the public route never exposes history or `updatedBy`.
-6. Do not report the feature as live until the Cloudflare Worker has been updated and these API checks pass.
+3. Import `handlePurchaseLinksRoute` from `./purchase-links.js` and call it from the existing Worker router before its final 404 response. Pass the existing Firebase administrator verifier as `options.verifyAdmin`; it must return an authorized administrator identity with a `uid` or return null. Do not implement a parallel authentication system.
+4. Use the existing `PROGRAM_DATA` binding. No Firestore collection, D1 database, or additional KV namespace is required.
+5. Set `PURCHASE_LINKS_ALLOWED_ORIGINS` to a comma-separated allowlist containing the deployed GitHub Pages origin(s). The default is `https://himari0120.github.io`.
+6. Verify admin GET, admin POST, history append, public GET, blank URL, disabled plan, invalid HTTP URL, non-admin token, and missing Authorization.
+7. Confirm the public route never exposes history or `updatedBy`.
+8. Do not report the feature as live until the Cloudflare Worker has been updated and these API checks pass.
 
-Note: Cloudflare KV does not provide a transaction across two keys. If settings and history are written separately, handle partial failures explicitly and do not report a successful save unless both writes have completed.
+The route implementation and Node test file are in this repository. They are not live until imported into the existing Cloudflare Worker, connected to its existing Firebase administrator verifier, and deployed.
