@@ -14,7 +14,8 @@ function makeEnv(seed) {
       },
       async put(key, value) { values.set(key, value); }
     },
-    PURCHASE_LINKS_ALLOWED_ORIGINS: "https://himari0120.github.io"
+    PURCHASE_LINKS_ALLOWED_ORIGINS: "https://himari0120.github.io",
+    ADMIN_UID: "admin-user"
   };
 }
 
@@ -29,7 +30,7 @@ function request(path, method = "GET", body, origin = "https://himari0120.github
   });
 }
 
-const admin = async () => ({ uid: "admin-user" });
+const admin = async () => ({ uid: "admin-user", role: "admin" });
 const validBody = {
   standard: { url: "https://shop.example/standard", enabled: true },
   full: { url: "https://shop.example/full", enabled: false }
@@ -60,6 +61,20 @@ test("admin GET requires the injected administrator verifier", async () => {
 test("admin GET rejects non-admin identity", async () => {
   const response = await handlePurchaseLinksRoute(request("/api/admin/purchase-links"), makeEnv(), {
     verifyAdmin: async () => null
+  });
+  assert.equal(response.status, 401);
+});
+
+test("admin GET rejects an identity without the administrator role", async () => {
+  const response = await handlePurchaseLinksRoute(request("/api/admin/purchase-links"), makeEnv(), {
+    verifyAdmin: async () => ({ uid: "admin-user", role: "user" })
+  });
+  assert.equal(response.status, 401);
+});
+
+test("admin GET rejects an administrator UID that does not match configuration", async () => {
+  const response = await handlePurchaseLinksRoute(request("/api/admin/purchase-links"), makeEnv(), {
+    verifyAdmin: async () => ({ uid: "other-user", role: "admin" })
   });
   assert.equal(response.status, 401);
 });
