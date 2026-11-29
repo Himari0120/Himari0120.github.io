@@ -10,6 +10,7 @@ function escapeHtml(value) {
 
 function isHttpsUrl(value) {
   if (!value) return true;
+  if (value.length > 2048) return false;
   try {
     const url = new URL(value);
     return url.protocol === "https:" && !url.username && !url.password;
@@ -101,9 +102,11 @@ export function initializeSettings(container) {
             </li>
           `).join("")}
         </ul>` : "<p>変更履歴はありません。</p>";
+      return true;
     } catch (error) {
       status.textContent = error.message;
       history.innerHTML = "<p>変更履歴を取得できませんでした。</p>";
+      return false;
     }
   }
 
@@ -129,8 +132,10 @@ export function initializeSettings(container) {
     status.textContent = "保存しています。";
     try {
       await apiRequest("/api/admin/purchase-links", "POST", payload);
-      await loadSettings();
-      status.textContent = "購入URLを保存しました。";
+      const refreshed = await loadSettings();
+      status.textContent = refreshed
+        ? "購入URLを保存しました。"
+        : "保存は完了しましたが、最新状態を再取得できませんでした。画面を再読み込みしてください。";
     } catch (error) {
       status.textContent = error.message;
     } finally {
