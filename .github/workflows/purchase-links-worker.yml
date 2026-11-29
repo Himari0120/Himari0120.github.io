@@ -13,6 +13,9 @@ on:
   pull_request:
     paths:
       - "worker/**"
+      - "operator/js/settings.js"
+      - "trial/**"
+      - "notice.html"
       - ".github/workflows/purchase-links-worker.yml"
 
 jobs:
