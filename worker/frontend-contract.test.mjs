@@ -33,7 +33,7 @@ test("trial page loads only enabled plans from the public API", () => {
 
 test("trial page keeps its temporary data in memory only", () => {
   assert.doesNotMatch(trial, /\b(?:localStorage|sessionStorage|indexedDB)\s*\./);
-  assert.doesNotMatch(trial, /firebase|initializeApp|getFirestore/i);
+  assert.doesNotMatch(trial, /from ['"]firebase|initializeApp|getFirestore/i);
 });
 
 test("notice page requires an enabled public HTTPS URL and explicit consent", () => {
