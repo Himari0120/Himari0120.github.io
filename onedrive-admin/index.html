@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f8fc">
+<title>おトク発見ナビ｜OneDrive管理画面</title>
+<style>
+:root{--ink:#203047;--muted:#718096;--blue:#2878c8;--blue-dark:#1765ad;--line:#e4eaf1;--bg:#f5f8fc;--white:#fff;--shadow:0 8px 28px #1d35570b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans JP",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+.wrap{width:min(100% - 32px,760px);margin:auto}.brand{font-weight:800;letter-spacing:.02em;font-size:21px}.brand span{color:var(--blue)}
+.start{min-height:100svh;display:grid;place-items:center;padding:28px 16px;background:radial-gradient(circle at 50% 20%,#eaf3ff 0,transparent 42%),var(--bg)}.start-card{width:min(100%,430px);background:#fff;border:1px solid var(--line);border-radius:24px;padding:30px 24px;box-shadow:var(--shadow);text-align:center}.cloud-mark{width:68px;height:68px;border-radius:20px;background:#edf6ff;color:var(--blue);display:grid;place-items:center;margin:0 auto 18px;font-size:34px}.start-card h1{font-size:24px;margin:0}.start-card .sub{color:var(--muted);font-size:13px;margin:8px 0 28px}.start-card h2{font-size:17px;margin:0 0 8px}.start-card p{font-size:13px;color:var(--muted);line-height:1.8;margin:0 0 20px}.btn{border:0;border-radius:12px;padding:14px 18px;font-weight:700}.btn-primary{background:var(--blue);color:#fff}.btn-primary:active{background:var(--blue-dark)}.btn-light{background:#edf4fb;color:var(--blue)}.btn-block{width:100%}.btn:disabled{opacity:.55;cursor:not-allowed}.setup-note{font-size:11px!important;margin:12px 0 0!important}
+.topbar{height:62px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(16px,calc((100% - 980px)/2));position:sticky;top:0;z-index:5}.topbar .brand{font-size:18px}.topbar small{color:var(--muted)}
+.layout{width:min(100% - 32px,980px);margin:22px auto 48px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px}.sidebar,.panel,.content-card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.sidebar{padding:12px;height:max-content;position:sticky;top:82px}.nav{width:100%;border:0;background:transparent;color:#506176;text-align:left;padding:12px;border-radius:10px;display:flex;gap:11px;align-items:center;font-weight:600;font-size:14px}.nav.active{background:#edf5fd;color:var(--blue)}.nav .ico{width:22px;text-align:center;font-size:17px}.sidebar-foot{border-top:1px solid var(--line);margin-top:10px;padding:14px 10px 4px;color:var(--muted);font-size:11px}
+.page-head{margin:0 0 16px}.eyebrow{font-size:11px;color:var(--blue);font-weight:700;letter-spacing:.08em}.page-head h1{font-size:24px;margin:5px 0}.page-head p{font-size:13px;color:var(--muted);margin:0}
+.panel{padding:20px;margin-bottom:16px}.panel h2{font-size:16px;margin:0 0 14px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat{border:1px solid var(--line);border-radius:13px;padding:16px}.stat .num{font-size:27px;font-weight:800;margin-top:5px}.stat .label{font-size:12px;color:var(--muted)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{min-width:0}.field.full{grid-column:1/-1}.field label{display:block;font-size:13px;font-weight:700;margin:0 0 7px}.required{font-size:10px;color:#d05a65;margin-left:5px}.field input,.field select,.field textarea{display:block;width:100%;border:1px solid #dce4ed;border-radius:10px;padding:12px;background:#fff;color:var(--ink);outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:#80b4e8;box-shadow:0 0 0 3px #2878c817}.field textarea{resize:vertical;min-height:110px;line-height:1.7}.hint{font-size:11px;color:var(--muted);margin:6px 0 0}.image-drop{border:1px dashed #b9cadd;background:#f8fbff;border-radius:12px;padding:18px;text-align:center}.image-drop input{border:0;padding:8px 0}.preview{max-width:100%;max-height:190px;object-fit:contain;border-radius:10px;margin-top:10px}
+.shop-row{border:1px solid var(--line);border-radius:12px;padding:13px;margin:0 0 10px}.shop-row-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;margin-bottom:9px}.remove-shop{border:0;background:#fff0f1;color:#c24c5c;border-radius:8px;padding:6px 9px;font-size:11px}.shop-row .field+.field{margin-top:10px}.add-link{border:1px dashed #9bbce0;color:var(--blue);background:#f7fbff;border-radius:10px;padding:11px;width:100%;font-weight:700}.toggle-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}.toggle-line input{width:20px;height:20px;accent-color:var(--blue)}
+.form-actions{display:flex;gap:10px;margin-top:20px}.form-actions>*{flex:1}.status{font-size:12px;color:#23764e;margin:12px 0 0;min-height:1em}
+.product-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.product-row:last-child{border-bottom:0}.product-thumb{width:62px;height:62px;border-radius:10px;background:#f1f5f9;object-fit:cover;display:grid;place-items:center;color:#9aa8b8;flex:none}.product-info{flex:1;min-width:0}.product-info strong{display:block;overflow-wrap:anywhere}.product-info small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.tag{display:inline-block;background:#eef7f1;color:#39805a;padding:4px 8px;border-radius:20px;font-size:10px;margin-top:6px}.danger{color:#bd4c59}
+.notice{background:#f0f7ff;border:1px solid #d7e9fa;color:#416b93;padding:12px;border-radius:10px;font-size:12px;line-height:1.7;margin-bottom:14px}
+.modal-backdrop{position:fixed;inset:0;background:#17283c88;display:grid;place-items:center;padding:20px;z-index:20}.modal{background:#fff;border-radius:18px;padding:22px;width:min(100%,380px);box-shadow:0 18px 60px #0003}.modal h2{font-size:18px;margin:0 0 9px}.modal p{font-size:13px;color:var(--muted);line-height:1.8}.modal-actions{display:flex;gap:9px;margin-top:18px}.modal-actions button{flex:1}
+@media(max-width:700px){.layout{grid-template-columns:1fr;margin-top:14px}.sidebar{position:static;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:8px}.nav{justify-content:center;flex-direction:column;gap:3px;padding:9px 4px;font-size:10px;text-align:center}.nav .ico{font-size:18px}.sidebar-foot{grid-column:1/-1;text-align:center;padding:9px 4px 2px}.page-head h1{font-size:21px}.panel{padding:16px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.form-actions{flex-direction:column}.stats{gap:8px}.stat{padding:13px}}
+</style>
+</head>
+<body>
+<section id="startScreen" class="start">
+ <div class="start-card">
+  <div class="cloud-mark">☁</div>
+  <h1>おトク発見ナビ</h1><div class="sub">管理画面</div>
+  <h2>OneDriveに接続して使用する</h2>
+  <p>商品データは、ご自身のOneDriveに保存して管理します。Microsoft公式の認証を利用します。</p>
+  <button id="connectButton" class="btn btn-primary btn-block" disabled>Microsoft認証の設定準備中</button>
+  <p class="setup-note">Microsoft Entra アプリ登録情報が設定されると接続できます。</p>
+  <button id="previewButton" class="btn btn-light btn-block" style="margin-top:18px">画面デザインを確認する（開発プレビュー）</button>
+  <p class="setup-note">※プレビューは画面確認専用です。認証・OneDrive保存は行いません。</p>
+ </div>
+</section>
+<div id="appScreen" class="hidden">
+ <header class="topbar"><div class="brand">おトク発見<span>ナビ</span></div><small>管理画面プレビュー</small></header>
+ <div class="layout">
+  <aside class="sidebar" aria-label="管理メニュー">
+   <button class="nav active" data-page="home"><span class="ico">⌂</span>ホーム</button>
+   <button class="nav" data-page="products"><span class="ico">▣</span>商品管理</button>
+   <button class="nav" data-page="cloud"><span class="ico">☁</span>クラウド設定</button>
+   <button class="nav" data-page="sync"><span class="ico">⟳</span>保存・同期</button>
+   <button class="nav" data-page="store"><span class="ico">▤</span>商品ページ</button>
+   <button class="nav" data-page="settings"><span class="ico">⚙</span>基本設定</button>
+   <div class="sidebar-foot">OneDrive：未接続（プレビュー）</div>
+  </aside>
+  <main id="mainContent">
+   <section data-view="home">
+    <div class="page-head"><div class="eyebrow">DASHBOARD</div><h1>ホーム</h1><p>商品ページとデータの状態を確認できます。</p></div>
+    <div class="stats"><div class="stat"><div class="label">登録商品</div><div class="num" id="productCount">0</div></div><div class="stat"><div class="label">クラウド接続</div><div class="num" style="font-size:18px;color:#b77932">未接続</div></div></div>
+    <div class="panel" style="margin-top:16px"><h2>管理メニュー</h2><p style="font-size:13px;color:var(--muted);line-height:1.8">左のメニューから商品管理、クラウド設定、保存・同期、商品ページ、基本設定を開けます。</p><button class="btn btn-primary" data-go="products">商品を登録する</button></div>
+    <div class="notice">開発プレビューです。入力した商品はこの画面を開いている間だけ保持され、OneDriveには保存されません。</div>
+   </section>
+   <section data-view="products" class="hidden">
+    <div class="page-head"><div class="eyebrow">PRODUCTS</div><h1>商品管理</h1><p>商品の追加・編集・削除を行います。</p></div>
+    <div class="panel"><button class="btn btn-primary btn-block" id="newProductButton">＋ 商品を追加する</button><div id="productList" style="margin-top:12px"><p style="color:var(--muted);font-size:13px">商品はまだ登録されていません。</p></div></div>
+   </section>
+   <section data-view="add" class="hidden">
+    <div class="page-head"><div class="eyebrow">PRODUCT EDITOR</div><h1 id="formTitle">商品を追加</h1><p>商品情報を入力してください。</p></div>
+    <form id="productForm" class="panel">
+     <div class="field full"><label>商品画像</label><div class="image-drop"><div style="font-size:28px">▧</div><strong style="font-size:13px">画像を選択</strong><p class="hint">スマートフォン内の写真から選択できます。</p><input id="productImage" type="file" accept="image/*"><img id="imagePreview" class="preview hidden" alt="商品画像プレビュー"></div></div>
+     <div class="form-grid" style="margin-top:16px">
+      <div class="field full"><label for="productName">商品名<span class="required">必須</span></label><input id="productName" maxlength="120" required placeholder="商品名を入力"></div>
+      <div class="field"><label for="mainCategory">大カテゴリー<span class="required">必須</span></label><select id="mainCategory" required><option value="">選択してください</option></select></div>
+      <div class="field"><label for="subCategory">中カテゴリー<span class="required">必須</span></label><select id="subCategory" required disabled><option value="">先に大カテゴリーを選択</option></select></div>
+      <div class="field full"><label for="description">商品説明</label><textarea id="description" maxlength="3000" placeholder="商品の特徴やおすすめポイントを入力"></textarea></div>
+     </div>
+     <div style="margin-top:20px"><h2 style="font-size:15px;margin:0 0 5px">ショップリンク</h2><p class="hint" style="margin-bottom:12px">ショップ名と購入ページのURLを登録できます。</p><div id="shopLinks"></div><button type="button" class="add-link" id="addShopLink">＋ ショップリンクを追加</button></div>
+     <div style="margin-top:18px;border-top:1px solid var(--line);padding-top:8px"><div class="toggle-line"><div><strong style="font-size:13px">商品ページへの表示</strong><div class="hint">ONにすると商品ページに表示します。</div></div><input id="isPublished" type="checkbox" checked aria-label="商品を公開する"></div></div>
+     <div class="form-actions"><button type="button" class="btn btn-light" id="cancelProduct">戻る</button><button type="submit" class="btn btn-primary">商品を保存する</button></div>
+     <p id="formStatus" class="status" role="status"></p>
+    </form>
+   </section>
+   <section data-view="cloud" class="hidden"><div class="page-head"><div class="eyebrow">CLOUD SETTINGS</div><h1>クラウド設定</h1><p>商品データの保存先を管理します。</p></div><div class="panel"><h2>OneDrive</h2><div class="notice">現在は未接続です。Microsoft認証の設定完了後、この画面から接続できるようになります。</div><button class="btn btn-primary" disabled>OneDriveに接続する</button></div></section>
+   <section data-view="sync" class="hidden"><div class="page-head"><div class="eyebrow">SAVE & SYNC</div><h1>保存・同期</h1><p>データの保存状況を確認します。</p></div><div class="panel"><h2>同期状況</h2><p style="font-size:13px;color:var(--muted)">OneDrive未接続のため、同期情報はありません。</p><button class="btn btn-light" disabled>今すぐ同期</button></div></section>
+   <section data-view="store" class="hidden"><div class="page-head"><div class="eyebrow">STORE PAGE</div><h1>商品ページ</h1><p>公開ページの表示設定を管理します。</p></div><div class="panel"><h2>商品ページ設定</h2><p style="font-size:13px;color:var(--muted)">商品ページの表示内容は、次の実装工程で接続します。</p></div></section>
+   <section data-view="settings" class="hidden"><div class="page-head"><div class="eyebrow">BASIC SETTINGS</div><h1>基本設定</h1><p>管理画面とクラウド接続の基本設定です。</p></div><div class="panel"><h2>接続設定</h2><p style="font-size:13px;color:var(--muted)">OneDrive：未接続</p><button class="btn btn-light" id="disconnectButton">OneDriveの接続を解除して退出</button></div></section>
+  </main>
+ </div>
+</div>
+<div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><h2 id="modalTitle">接続を解除しますか？</h2><p>OneDriveとの接続を解除して接続画面に戻ります。商品データは削除しません。</p><div class="modal-actions"><button id="keepConnected" class="btn btn-light">キャンセル</button><button id="confirmDisconnect" class="btn btn-primary">解除して退出</button></div></div></div>
+<script>
+const categories={
+"💻 デジタル・AI":["AIツール","パソコン","周辺機器","ソフトウェア"],
+"📱 スマホ・通信":["スマートフォン","スマホ用品","通信サービス"],
+"💄 美容・ファッション":["レディースファッション","メンズファッション","美容・コスメ","夏服・水着・サンダル","冬服・防寒着","帽子・日傘・紫外線対策"],
+"🏠 暮らし・生活雑貨":["生活雑貨","家電・季節家電","インテリア","キッチン","掃除・洗濯","防災・防犯","寝具","暑さ・冷感対策","防寒・雪対策","花粉・梅雨対策"],
+"🍰 食品・グルメ":["食品","スイーツ","飲料","お取り寄せ"],
+"✈️ 旅行・レジャー":["ホテル・宿泊","旅行用品","レジャー","アウトドア"],
+"💪 健康・スポーツ":["健康用品","サプリメント","フィットネス","スポーツ"],
+"🐶 ペット":["犬用品","猫用品","その他のペット"],
+"🎮 趣味・エンタメ":["ゲーム","ホビー","書籍","音楽・映像"],
+"👶 キッズ・ベビー":["ベビー用品","子ども用品","マタニティ"]
+};
+const $=id=>document.getElementById(id);let products=[];let editingId=null;let imageData="";
+function showPage(page){document.querySelectorAll("[data-view]").forEach(v=>v.classList.toggle("hidden",v.dataset.view!==page));document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.page===page||(page==="add"&&b.dataset.page==="products")));if(page==="products")renderProducts();}
+function addShopRow(name="",url=""){const row=document.createElement("div");row.className="shop-row";row.innerHTML='<div class="shop-row-head"><span>ショップリンク</span><button type="button" class="remove-shop">削除</button></div><div class="field"><label>ショップ名</label><input class="shop-name" maxlength="80" placeholder="例：Amazon、楽天市場" value=""></div><div class="field"><label>購入ページのURL</label><input class="shop-url" type="url" placeholder="https://..." value=""></div>';row.querySelector(".shop-name").value=name;row.querySelector(".shop-url").value=url;row.querySelector(".remove-shop").addEventListener("click",()=>row.remove());$("shopLinks").append(row);}
+function resetForm(){editingId=null;$("productForm").reset();$("formTitle").textContent="商品を追加";$("shopLinks").innerHTML="";addShopRow();imageData="";$("imagePreview").src="";$("imagePreview").classList.add("hidden");$("subCategory").innerHTML='<option value="">先に大カテゴリーを選択</option>';$("subCategory").disabled=true;$("formStatus").textContent="";}
+function renderProducts(){const list=$("productList");$("productCount").textContent=products.length;list.innerHTML="";if(!products.length){list.innerHTML='<p style="color:var(--muted);font-size:13px">商品はまだ登録されていません。</p>';return;}products.forEach(p=>{const row=document.createElement("div");row.className="product-row";const img=document.createElement("img");img.className="product-thumb";img.alt="";if(p.image)img.src=p.image;else img.alt="画像なし";const info=document.createElement("div");info.className="product-info";const strong=document.createElement("strong");strong.textContent=p.name;const small=document.createElement("small");small.textContent=p.mainCategory+" ＞ "+p.subCategory;const tag=document.createElement("span");tag.className="tag";tag.textContent=p.published?"公開":"非公開";info.append(strong,small,tag);const edit=document.createElement("button");edit.className="btn btn-light";edit.type="button";edit.textContent="編集";edit.addEventListener("click",()=>editProduct(p.id));row.append(img,info,edit);list.append(row);});}
+function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;resetForm();editingId=id;$("formTitle").textContent="商品を編集";$("productName").value=p.name;$("mainCategory").value=p.mainCategory;$("mainCategory").dispatchEvent(new Event("change"));$("subCategory").value=p.subCategory;$("description").value=p.description;$("isPublished").checked=p.published;imageData=p.image||"";if(imageData){$("imagePreview").src=imageData;$("imagePreview").classList.remove("hidden");}$("shopLinks").innerHTML="";(p.shops||[]).forEach(s=>addShopRow(s.name,s.url));if(!(p.shops||[]).length)addShopRow();showPage("add");}
+Object.keys(categories).forEach(c=>$("mainCategory").add(new Option(c,c)));
+$("mainCategory").addEventListener("change",()=>{const subs=categories[$("mainCategory").value]||[];$("subCategory").innerHTML='<option value="">選択してください</option>';subs.forEach(s=>$("subCategory").add(new Option(s,s)));$("subCategory").disabled=!subs.length;});
+$("productImage").addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;if(!file.type.startsWith("image/")){alert("画像ファイルを選択してください。");return;}const reader=new FileReader();reader.onload=()=>{imageData=reader.result;$("imagePreview").src=imageData;$("imagePreview").classList.remove("hidden");};reader.readAsDataURL(file);});
+document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.go)));
+$("previewButton").addEventListener("click",()=>{$("startScreen").classList.add("hidden");$("appScreen").classList.remove("hidden");showPage("home");});
+$("newProductButton").addEventListener("click",()=>{resetForm();showPage("add");});
+$("addShopLink").addEventListener("click",()=>addShopRow());
+$("cancelProduct").addEventListener("click",()=>showPage("products"));
+$("productForm").addEventListener("submit",e=>{e.preventDefault();const name=$("productName").value.trim(),main=$("mainCategory").value,sub=$("subCategory").value;if(!name||!main||!sub){$("formStatus").textContent="商品名・大カテゴリー・中カテゴリーを入力してください。";return;}const shops=[...$("shopLinks").querySelectorAll(".shop-row")].map(r=>({name:r.querySelector(".shop-name").value.trim(),url:r.querySelector(".shop-url").value.trim()})).filter(s=>s.name||s.url);for(const s of shops){if(!s.name||!/^https:\/\//i.test(s.url)){$("formStatus").textContent="ショップ名とhttps://から始まる購入URLを入力してください。";return;}}const item={id:editingId||crypto.randomUUID(),name,mainCategory:main,subCategory:sub,description:$("description").value.trim(),image:imageData,shops,published:$("isPublished").checked};if(editingId){products=products.map(p=>p.id===editingId?item:p);}else products.push(item);$("formStatus").textContent="画面プレビューに商品を反映しました。OneDriveには保存されていません。";renderProducts();setTimeout(()=>showPage("products"),900);});
+$("disconnectButton").addEventListener("click",()=> $("confirmModal").classList.remove("hidden"));
+$("keepConnected").addEventListener("click",()=> $("confirmModal").classList.add("hidden"));
+$("confirmDisconnect").addEventListener("click",()=>{$("confirmModal").classList.add("hidden");$("appScreen").classList.add("hidden");$("startScreen").classList.remove("hidden");});
+</script>
+</body></html>
