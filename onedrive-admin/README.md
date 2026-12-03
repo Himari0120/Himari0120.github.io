@@ -1,32 +1,25 @@
-# おトク発見ナビ OneDrive管理画面（開発中）
+# おトク発見ナビ 管理画面
 
-このフォルダーは、既存のお試し版・旧管理画面から独立したOneDrive管理画面です。
+この管理画面は、OneDrive・Microsoft認証・CloudKitを使用しません。
 
-## Microsoft認証を有効にする前の設定
+## 商品データの保存先
 
-1. Microsoft Entra 管理センターでアプリ登録を作成します。
-2. 対応アカウントを「個人用Microsoftアカウントを含む」にします。
-3. プラットフォームに「シングルページアプリケーション（SPA）」を追加します。
-4. リダイレクトURIに `https://himari0120.github.io/onedrive-admin/` を登録します。
-5. Microsoft Graph の委任されたアクセス許可として `Files.ReadWrite.AppFolder` を追加します。
-6. 発行されたアプリケーション（クライアント）IDを `config.js` の `clientId` に設定します。
+商品データはJSONファイルとして購入者自身が保存・管理します。iCloud Driveを使う場合は、iPhone/iPadの「ファイル」アプリ、またはPCのiCloud Driveからファイルを選択してください。
 
-クライアントシークレット、パスワード、アクセストークンはHTMLやJavaScriptに書き込まないでください。SPAのクライアントIDは公開識別子です。
+- 保存ファイル名：`otoku-navigation-data.json`
+- 「データ保存」から商品データをJSONとして書き出します。
+- iPhoneでは書き出したファイルを「ファイル」アプリでiCloud Driveへ保存してください。ブラウザからiCloud Driveへ直接自動保存・同期する機能ではありません。
+- 「データ読み込み」からiCloud Driveなどに保存したJSONファイルを選択します。
+- 読み込み時は現在の商品データが置き換わるため、確認画面を表示します。
+- 商品の追加・編集・削除は画面上で行い、保存操作を行うまでファイルには反映されません。
 
-## 保存方式
+## 現在の制限
 
-- Microsoft公式のMSAL Browserでサインインします。
-- Microsoft Graphの `Files.ReadWrite.AppFolder` を使用します。
-- 商品データは、利用者本人のOneDrive内にあるこのアプリ専用フォルダー（App Folder）へ `otoku-navigation-data.json` として保存します。
-- この方式では、アプリ専用フォルダー以外のOneDriveファイルにはアクセスしません。
-- アプリを削除・再インストールした場合のデータ保持や復元は、別途確認が必要です。
+- ログイン認証はありません。
+- OneDrive、Microsoft Graph、MSAL、CloudKitは使用しません。
+- 複数端末間の自動同期・同時編集・競合解決はありません。
+- 商品データのバックアップは購入者自身で管理してください。
 
-## 現在の実装状態
+## 開発・公開
 
-- 画面プレビュー：実装済み
-- 商品追加・編集UI：実装済み
-- Microsoft認証・OneDrive Graph接続処理：コード組み込み済み（クライアントID未設定のため未検証）
-- 実OneDriveでの読み込み・保存：未検証
-- 本番公開：未実施
-
-「画面デザインを確認する」は一時プレビューです。プレビュー中のデータはOneDriveへ保存されません。
+GitHub Pages上で静的Webアプリとして動作します。外部認証サービスや有料クラウドAPIへの接続設定は不要です。
