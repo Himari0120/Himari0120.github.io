@@ -17,6 +17,7 @@ on:
       - "worker/**"
       - "operator/js/settings.js"
       - "trial/**"
+      - "standard/**"
       - "notice.html"
       - ".github/workflows/purchase-links-worker.yml"
 
