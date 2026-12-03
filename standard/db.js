@@ -9,15 +9,31 @@ function openDatabase() {
       return;
     }
     const request = indexedDB.open(DB_NAME, DB_VERSION);
+    let settled = false;
     request.onupgradeneeded = () => {
       const db = request.result;
       if (!db.objectStoreNames.contains(STORE)) {
         db.createObjectStore(STORE, { keyPath: "key" });
       }
     };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error || new Error("データベースを開けませんでした。"));
-    request.onblocked = () => reject(new Error("別のタブがデータベース更新を妨げています。タブを閉じて再度お試しください。"));
+    request.onsuccess = () => {
+      if (settled) {
+        request.result.close();
+        return;
+      }
+      settled = true;
+      resolve(request.result);
+    };
+    request.onerror = () => {
+      if (settled) return;
+      settled = true;
+      reject(request.error || new Error("データベースを開けませんでした。"));
+    };
+    request.onblocked = () => {
+      if (settled) return;
+      settled = true;
+      reject(new Error("別のタブがデータベース更新を妨げています。タブを閉じて再度お試しください。"));
+    };
   });
 }
 
