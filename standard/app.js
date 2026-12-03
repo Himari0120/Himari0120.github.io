@@ -341,7 +341,8 @@ async function importBackup(file) {
     if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.products) || typeof parsed.updatedAt !== "string") {
       throw new Error("バックアップJSONの形式が正しくありません。");
     }
-    if (!parsed.products.every(validImportedProduct)) throw new Error("商品データに不正な項目があります。復元を中止しました.");\n    if (new Set(parsed.products.map(product => product.id)).size !== parsed.products.length) throw new Error("商品IDが重複しています。復元を中止しました。");
+    if (!parsed.products.every(validImportedProduct)) throw new Error("商品データに不正な項目があります。復元を中止しました.");
+    if (new Set(parsed.products.map(product => product.id)).size !== parsed.products.length) throw new Error("商品IDが重複しています。復元を中止しました。");
     if (parsed.products.length > 10000) throw new Error("商品件数が上限を超えています。");
     if (!confirm("現在の登録商品をすべて置き換えて、" + parsed.products.length + "件の商品を復元します。よろしいですか？")) return;
     const previous = state.products;
