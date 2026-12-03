@@ -330,6 +330,7 @@ function validImportedProduct(product) {
   for (const field of ["amazonUrl", "rakutenUrl", "otherUrl"]) {
     if (typeof product[field] !== "string" || (product[field] && !safeUrl(product[field]))) return false;
   }
+  if (![product.amazonUrl, product.rakutenUrl, product.otherUrl].some(value => safeUrl(value))) return false;
   if (typeof product.otherStoreName !== "string") return false;
   return true;
 }
