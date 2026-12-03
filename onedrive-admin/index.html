@@ -93,7 +93,7 @@ const categories={
 "🎮 趣味・エンタメ":["ゲーム","ホビー","書籍","音楽・映像"],
 "👶 キッズ・ベビー":["ベビー用品","子ども用品","マタニティ"]
 };
-const $=id=>document.getElementById(id);let products=[];let editingId=null;let imageData="";let isSavingProduct=false;let isProcessingImage=false;let isDeletingProduct=false;let isExportingData=false;
+const $=id=>document.getElementById(id);let products=[];let editingId=null;let imageData="";let isSavingProduct=false;let isProcessingImage=false;let isDeletingProduct=false;let isExportingData=false;let isImportingData=false;
 async function exportData(options={}){
  if(isExportingData)return false;
  isExportingData=true;
