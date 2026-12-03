@@ -93,7 +93,7 @@ const categories={
 "🎮 趣味・エンタメ":["ゲーム","ホビー","書籍","音楽・映像"],
 "👶 キッズ・ベビー":["ベビー用品","子ども用品","マタニティ"]
 };
-const $=id=>document.getElementById(id);let products=[];let editingId=null;let imageData="";
+const $=id=>document.getElementById(id);let products=[];let editingId=null;let imageData="";let isSavingProduct=false;
 async function exportData(options={}){const status=$(options.silent?"formStatus":"exportStatus");try{const preference=getStoragePreference();const providerNames={icloud:"iCloud Drive",google:"Google Drive",dropbox:"Dropbox",other:preference.otherName||"指定した保存先"};const providerName=providerNames[preference.provider]||"指定した保存先";const payload={version:1,updatedAt:new Date().toISOString(),products};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});if(blob.size>50*1024*1024){status.textContent="データが50MBを超えているため保存できません。商品画像のサイズや登録数を見直してください。";return false;}const file=new File([blob],"otoku-navigation-data.json",{type:"application/json"});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"おトク発見ナビの商品データ",text:providerName+"を保存先に選択してください。"});status.textContent=providerName+"への保存操作を共有メニューから完了してください。";return true;}const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="otoku-navigation-data.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);status.textContent="JSONファイルを書き出しました。ダウンロードしたファイルを"+providerName+"に保存してください。";return true;}catch(e){if(e&&e.name==="AbortError"){status.textContent="保存先の選択がキャンセルされました。商品データは画面上に残っています。もう一度「追加して保存」を押してください。";return false;}status.textContent="保存に失敗しました："+(e.message||"不明なエラー");return false;}}
 async function importData(){
  const file=$("importFile").files[0];
@@ -140,6 +140,33 @@ const STORAGE_KEY="otoku-navigation-storage-provider";function getStoragePrefere
 $("newProductButton").addEventListener("click",()=>{resetForm();showPage("add");});
 $("addShopLink").addEventListener("click",()=>addShopRow());
 $("cancelProduct").addEventListener("click",()=>showPage("products"));
-$("productForm").addEventListener("submit",async e=>{e.preventDefault();const name=$("productName").value.trim(),main=$("mainCategory").value,sub=$("subCategory").value;if(!name||!main||!sub){$("formStatus").textContent="商品名・大カテゴリー・中カテゴリーを入力してください。";return;}const shops=[...$("shopLinks").querySelectorAll(".shop-row")].map(r=>({name:r.querySelector(".shop-name").value.trim(),url:r.querySelector(".shop-url").value.trim()})).filter(s=>s.name||s.url);for(const s of shops){if(!s.name||!/^https:\/\//i.test(s.url)){$("formStatus").textContent="ショップ名とhttps://から始まる購入URLを入力してください。";return;}}const item={id:editingId||crypto.randomUUID(),name,mainCategory:main,subCategory:sub,description:$("description").value.trim(),image:imageData,shops,published:$("isPublished").checked};if(editingId){products=products.map(p=>p.id===editingId?item:p);}else products.push(item);renderProducts();const saved=await exportData({silent:true});if(saved){$("formStatus").textContent="商品を追加・更新しました。共有メニューで指定した保存先への保存を完了してください。";setTimeout(()=>showPage("products"),1200);}});
+$("productForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(isSavingProduct)return;
+ const name=$("productName").value.trim(),main=$("mainCategory").value,sub=$("subCategory").value;
+ if(!name||!main||!sub){$("formStatus").textContent="商品名・大カテゴリー・中カテゴリーを入力してください。";return;}
+ const shops=[...$("shopLinks").querySelectorAll(".shop-row")].map(r=>({name:r.querySelector(".shop-name").value.trim(),url:r.querySelector(".shop-url").value.trim()})).filter(s=>s.name||s.url);
+ for(const s of shops){if(!s.name||!/^https:\/\//i.test(s.url)){$("formStatus").textContent="ショップ名とhttps://から始まる購入URLを入力してください。";return;}}
+ isSavingProduct=true;
+ const submitButton=$("productForm").querySelector('button[type="submit"]');
+ submitButton.disabled=true;
+ try{
+  const item={id:editingId||crypto.randomUUID(),name,mainCategory:main,subCategory:sub,description:$("description").value.trim(),image:imageData,shops,published:$("isPublished").checked};
+  if(editingId){products=products.map(p=>p.id===editingId?item:p);}else{products.push(item);editingId=item.id;}
+  renderProducts();
+  const saved=await exportData({silent:true});
+  if(saved){
+   $("formStatus").textContent="商品を追加・更新しました。共有メニューで指定した保存先への保存を完了してください。";
+   setTimeout(()=>showPage("products"),1200);
+  }else{
+   $("formStatus").textContent="保存が完了していません。入力内容は画面上に残っています。もう一度「追加して保存」を押してください。";
+  }
+ }catch(error){
+  $("formStatus").textContent="商品データの処理に失敗しました："+(error.message||"不明なエラー");
+ }finally{
+  isSavingProduct=false;
+  submitButton.disabled=false;
+ }
+});
 </script>
 </body></html>
