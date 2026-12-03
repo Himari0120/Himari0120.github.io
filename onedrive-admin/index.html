@@ -186,6 +186,7 @@ $("productForm").addEventListener("submit",async e=>{
  for(const s of shops){if(!s.name||!/^https:\/\//i.test(s.url)){$("formStatus").textContent="ショップ名とhttps://から始まる購入URLを入力してください。";return;}}
  isSavingProduct=true;
  const submitButton=$("productForm").querySelector('button[type="submit"]');
+ const previousProducts=products.slice(),previousEditingId=editingId;
  submitButton.disabled=true;
  try{
   const item={id:editingId||crypto.randomUUID(),name,mainCategory:main,subCategory:sub,description:$("description").value.trim(),image:imageData,shops,published:$("isPublished").checked};
@@ -199,7 +200,8 @@ $("productForm").addEventListener("submit",async e=>{
    $("formStatus").textContent="保存が完了していません。入力内容は画面上に残っています。もう一度「追加して保存」を押してください。";
   }
  }catch(error){
-  $("formStatus").textContent="商品データの処理に失敗しました："+(error.message||"不明なエラー");
+  products=previousProducts;editingId=previousEditingId;renderProducts();
+  $("formStatus").textContent="端末内への保存に失敗したため、商品一覧は変更前に戻しました。入力内容はフォームに残っています。もう一度保存してください。詳細："+(error.message||"不明なエラー");
  }finally{
   isSavingProduct=false;
   submitButton.disabled=false;
