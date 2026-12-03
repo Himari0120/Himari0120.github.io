@@ -116,7 +116,7 @@ async function importData(){
    if(typeof p.mainCategory!=="string"||!Object.prototype.hasOwnProperty.call(categories,p.mainCategory)||typeof p.subCategory!=="string"||!categories[p.mainCategory].includes(p.subCategory))throw new Error((index+1)+"件目の商品カテゴリーが不正です。");
    if(typeof p.description!=="string"||p.description.length>3000)throw new Error((index+1)+"件目の商品説明が不正です。");
    if(typeof p.published!=="boolean")throw new Error((index+1)+"件目の公開設定が不正です。");
-   if(typeof p.image!=="string"||(p.image!==""&&(!/^data:image\\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+=*$/.test(p.image)||p.image.length>2*1024*1024)))throw new Error((index+1)+"件目の商品画像データが不正です。");
+   if(typeof p.image!=="string"||(p.image!==""&&(!/^data:image\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+=*$/.test(p.image)||p.image.length>2*1024*1024)))throw new Error((index+1)+"件目の商品画像データが不正です。");
    if(!Array.isArray(p.shops))throw new Error((index+1)+"件目のショップ情報が不正です。");
    const shops=p.shops.map(shop=>{
     if(!shop||typeof shop.name!=="string"||!shop.name.trim()||shop.name.length>80||typeof shop.url!=="string"||shop.url.length>2048)throw new Error((index+1)+"件目のショップ情報が不正です。");
