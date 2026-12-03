@@ -95,9 +95,14 @@ const categories={
 };
 const $=id=>document.getElementById(id);let products=[];let editingId=null;let imageData="";let isSavingProduct=false;let isProcessingImage=false;
 async function exportData(options={}){const status=$(options.silent?"formStatus":"exportStatus");try{const preference=getStoragePreference();const providerNames={icloud:"iCloud Drive",google:"Google Drive",dropbox:"Dropbox",other:preference.otherName||"指定した保存先"};const providerName=providerNames[preference.provider]||"指定した保存先";const payload={version:1,updatedAt:new Date().toISOString(),products};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});if(blob.size>50*1024*1024){status.textContent="データが50MBを超えているため保存できません。商品画像のサイズや登録数を見直してください。";return false;}const file=new File([blob],"otoku-navigation-data.json",{type:"application/json"});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"おトク発見ナビの商品データ",text:providerName+"を保存先に選択してください。"});status.textContent=providerName+"への保存操作を共有メニューから完了してください。";return true;}const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="otoku-navigation-data.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);status.textContent="JSONファイルを書き出しました。ダウンロードしたファイルを"+providerName+"に保存してください。";return true;}catch(e){if(e&&e.name==="AbortError"){status.textContent="保存先の選択がキャンセルされました。商品データは画面上に残っています。もう一度「追加して保存」を押してください。";return false;}status.textContent="保存に失敗しました："+(e.message||"不明なエラー");return false;}}
+let isImportingData=false;
 async function importData(){
+ if(isImportingData)return;
  const file=$("importFile").files[0];
  if(!file){$("importStatus").textContent="先にJSONファイルを選択してください。";return;}
+ isImportingData=true;
+ const button=$("importButton");
+ button.disabled=true;
  try{
   if(file.size>50*1024*1024)throw new Error("ファイルサイズが50MBを超えています。");
   const data=JSON.parse(await file.text());
@@ -111,7 +116,7 @@ async function importData(){
    if(typeof p.mainCategory!=="string"||!Object.prototype.hasOwnProperty.call(categories,p.mainCategory)||typeof p.subCategory!=="string"||!categories[p.mainCategory].includes(p.subCategory))throw new Error((index+1)+"件目の商品カテゴリーが不正です。");
    if(typeof p.description!=="string"||p.description.length>3000)throw new Error((index+1)+"件目の商品説明が不正です。");
    if(typeof p.published!=="boolean")throw new Error((index+1)+"件目の公開設定が不正です。");
-   if(typeof p.image!=="string"||(p.image!==""&&(!/^data:image\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+=*$/.test(p.image)||p.image.length>2*1024*1024)))throw new Error((index+1)+"件目の商品画像データが不正です。");
+   if(typeof p.image!=="string"||(p.image!==""&&(!/^data:image\\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+=*$/.test(p.image)||p.image.length>2*1024*1024)))throw new Error((index+1)+"件目の商品画像データが不正です。");
    if(!Array.isArray(p.shops))throw new Error((index+1)+"件目のショップ情報が不正です。");
    const shops=p.shops.map(shop=>{
     if(!shop||typeof shop.name!=="string"||!shop.name.trim()||shop.name.length>80||typeof shop.url!=="string"||shop.url.length>2048)throw new Error((index+1)+"件目のショップ情報が不正です。");
@@ -124,6 +129,7 @@ async function importData(){
   if(!confirm(imported.length+"件の商品データを読み込みます。現在の商品データは置き換わります。よろしいですか？"))return;
   products=imported;renderProducts();$("importStatus").textContent=products.length+"件の商品データを読み込みました。";
  }catch(e){$("importStatus").textContent="読み込みに失敗しました："+e.message;}
+ finally{isImportingData=false;button.disabled=false;}
 }
 function showPage(page){document.querySelectorAll("[data-view]").forEach(v=>v.classList.toggle("hidden",v.dataset.view!==page));document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.page===page||(page==="add"&&b.dataset.page==="products")));if(page==="products")renderProducts();if(page==="store")renderStorePreview();}
 function renderStorePreview(){const list=$("storePreviewList");const published=products.filter(p=>p.published);$("publishedCount").textContent=published.length+"件";list.innerHTML="";if(!published.length){list.innerHTML='<p style="font-size:13px;color:var(--muted);padding:14px 0">公開中の商品はありません。商品管理で公開設定をONにしてください。</p>';return;}published.forEach(p=>{const card=document.createElement("article");card.style.cssText="border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:12px;display:flex;gap:12px;align-items:flex-start";if(p.image){const img=document.createElement("img");img.src=p.image;img.alt="";img.style.cssText="width:76px;height:76px;object-fit:cover;border-radius:9px;flex:none";card.append(img);}const body=document.createElement("div");body.style.minWidth="0";const title=document.createElement("strong");title.textContent=p.name;title.style.cssText="display:block;font-size:14px";const category=document.createElement("div");category.textContent=(p.mainCategory||"")+" ＞ "+(p.subCategory||"");category.style.cssText="font-size:11px;color:var(--muted);margin-top:4px";const desc=document.createElement("p");desc.textContent=p.description||"";desc.style.cssText="font-size:12px;line-height:1.7;margin:7px 0";body.append(title,category,desc);(p.shops||[]).forEach(shop=>{const a=document.createElement("a");a.href=shop.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=shop.name+" で購入";a.style.cssText="display:inline-block;margin:4px 8px 0 0;font-size:12px;color:var(--blue)";body.append(a);});card.append(body);list.append(card);});}function addShopRow(name="",url=""){const row=document.createElement("div");row.className="shop-row";row.innerHTML='<div class="shop-row-head"><span>ショップリンク</span><button type="button" class="remove-shop">削除</button></div><div class="field"><label>ショップ名</label><input class="shop-name" maxlength="80" placeholder="例：Amazon、楽天市場" value=""></div><div class="field"><label>購入ページのURL</label><input class="shop-url" type="url" placeholder="https://..." value=""></div>';row.querySelector(".shop-name").value=name;row.querySelector(".shop-url").value=url;row.querySelector(".remove-shop").addEventListener("click",()=>row.remove());$("shopLinks").append(row);}
