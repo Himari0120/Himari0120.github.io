@@ -205,7 +205,7 @@ $("productImage").addEventListener("change",async e=>{
   alert("画像を処理できませんでした："+(err.message||"不明なエラー")+"\n元の商品画像は保持されています。");
   e.target.value="";
  }finally{
-  if(bitmap)bitmap.close();
+  if(bitmap){try{bitmap.close();}catch(closeError){}}
   isProcessingImage=false;imageInput.disabled=false;
   cancelButton.disabled=isSavingProduct||isDeletingProduct||isExportingData||isImportingData;
   imageLockedControls.forEach(control=>{control.disabled=isSavingProduct||isDeletingProduct||isExportingData||isImportingData;});
