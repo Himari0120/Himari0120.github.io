@@ -320,7 +320,8 @@ function downloadJson(payload) {
   document.body.append(anchor);
   anchor.click();
   anchor.remove();
-  URL.revokeObjectURL(url);
+  // iOS Safari may not finish consuming the download URL synchronously.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function exportBackup() {
   const destination = backupDestinationName();
@@ -425,9 +426,29 @@ async function init() {
   fillCategories();
   bindEvents();
   try {
-    state = await loadAppState();
-    state.products = Array.isArray(state.products) ? state.products : [];
-    state.settings = normalizeSettings(state.settings);
+    const loaded = await loadAppState();
+    if (!loaded || typeof loaded !== "object" || Array.isArray(loaded)) {
+      throw new Error("保存データの形式を確認できません。元データを保護するため起動時の上書きを中止しました。");
+    }
+    if (!Array.isArray(loaded.products)) {
+      throw new Error("保存された商品データが配列ではありません。元データを保護するため上書きを中止しました。");
+    }
+    if (loaded.products.some(product =>
+      !product || typeof product !== "object" || Array.isArray(product) ||
+      typeof product.id !== "string" || !product.id ||
+      typeof product.name !== "string" || !product.name.trim()
+    )) {
+      throw new Error("保存された商品データに不正な項目があります。元データを保護するため上書きを中止しました。");
+    }
+    if (loaded.settings !== undefined &&
+      (!loaded.settings || typeof loaded.settings !== "object" || Array.isArray(loaded.settings))) {
+      throw new Error("保存された設定データを確認できません。元データを保護するため起動時の上書きを中止しました。");
+    }
+    state = {
+      ...loaded,
+      products: loaded.products,
+      settings: normalizeSettings(loaded.settings)
+    };
     $("siteTitle").textContent = state.settings.title || "おトク発見ナビ";
     await persist();
     renderProducts();
@@ -435,8 +456,8 @@ async function init() {
   } catch (error) {
     $("productGrid").hidden = true;
     $("emptyState").hidden = false;
-    $("emptyState").querySelector("h3").textContent = "データ保存機能を利用できません";
-    $("emptyState").querySelector("p").textContent = error.message || "IndexedDBを利用できません。";
+    $("emptyState").querySelector("h3").textContent = "保存データを読み込めません";
+    $("emptyState").querySelector("p").textContent = error.message || "IndexedDBを利用できません。保存データは変更していません。";
     $("addProduct").disabled = true;
     $("openSettings").disabled = true;
   }
