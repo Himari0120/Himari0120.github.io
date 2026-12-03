@@ -377,7 +377,14 @@ function bindEvents() {
   $("emptyAdd").addEventListener("click", addProduct);
   $("openSettings").addEventListener("click", openSettings);
   $("productForm").addEventListener("submit", submitProduct);
-  $("removeProductImage").addEventListener("click", () => {\n    editingImage = "";\n    $("productImage").value = "";\n    $("imagePreview").removeAttribute("src");\n    $("imagePreview").hidden = true;\n    $("removeProductImage").hidden = true;\n  });\n  $("productImage").addEventListener("change", async event => {
+  $("removeProductImage").addEventListener("click", () => {
+    editingImage = "";
+    $("productImage").value = "";
+    $("imagePreview").removeAttribute("src");
+    $("imagePreview").hidden = true;
+    $("removeProductImage").hidden = true;
+  });
+  $("productImage").addEventListener("change", async event => {
     const file = event.target.files[0];
     if (!file) return;
     try {
