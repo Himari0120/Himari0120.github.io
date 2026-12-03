@@ -29,7 +29,7 @@
   <div class="cloud-mark">☁</div>
   <h1>おトク発見ナビ</h1><div class="sub">管理画面</div>
   <h2>管理画面を開く</h2>
-  <p>商品データはJSONファイルとして保存・読み込みできます。iCloud Driveを保存先にする場合は、ファイルアプリから操作してください。</p>
+  <p>商品データは端末内に自動保存されます。バックアップは購入者が選んだ保存先にJSONファイルで保存できます。</p>
   <button id="previewButton" class="btn btn-primary btn-block">管理画面を開く</button>
   <p class="setup-note">ログイン認証やCloudKitは使用しません。</p>
  </div>
@@ -49,9 +49,9 @@
   <main id="mainContent">
    <section data-view="home">
     <div class="page-head"><div class="eyebrow">DASHBOARD</div><h1>ホーム</h1><p>商品ページとデータの状態を確認できます。</p></div>
-    <div class="stats"><div class="stat"><div class="label">登録商品</div><div class="num" id="productCount">0</div></div><div class="stat"><div class="label">データ保存</div><div class="num" id="cloudStatus" style="font-size:18px;color:#2878c8">手動</div></div></div>
+    <div class="stats"><div class="stat"><div class="label">登録商品</div><div class="num" id="productCount">0</div></div><div class="stat"><div class="label">データ保存</div><div class="num" id="cloudStatus" style="font-size:18px;color:#2878c8">自動</div></div></div>
     <div class="panel" style="margin-top:16px"><h2>管理メニュー</h2><p style="font-size:13px;color:var(--muted);line-height:1.8">左のメニューから商品管理、クラウド設定、保存・同期、商品ページ、基本設定を開けます。</p><button class="btn btn-primary" data-go="products">商品を登録する</button></div>
-    <div class="notice">商品を追加・編集するときに「追加して保存」を押すと、商品データ全体をファイルにまとめて保存操作へ進みます。</div>
+    <div class="notice">商品データはこの端末のブラウザ内に自動保存されます。端末故障やブラウザのデータ削除に備えて、定期的なJSONバックアップをおすすめします。</div>
    </section>
    <section data-view="products" class="hidden">
     <div class="page-head"><div class="eyebrow">PRODUCTS</div><h1>商品管理</h1><p>商品の追加・編集・削除を行います。</p></div>
@@ -73,10 +73,10 @@
      <p id="formStatus" class="status" role="status"></p>
     </form>
    </section>
-   <section data-view="cloud" class="hidden"><div class="page-head"><div class="eyebrow">DATA EXPORT</div><h1>データ保存</h1><p>商品データをファイルに書き出します。</p></div><div class="panel"><h2>選択した保存先に保存</h2><div class="notice">下のボタンから商品データ全体をJSONファイルとして書き出せます。商品追加時の「追加して保存」でも同じ保存処理を行います。共有メニューで基本設定の保存先を選んでください。各クラウドへの直接API接続・自動同期は行いません。</div><button class="btn btn-primary btn-block" id="exportButton">商品データを保存する</button><p class="hint">保存ファイル名：otoku-navigation-data.json</p><p id="exportStatus" class="status" role="status"></p></div></section>
-   <section data-view="sync" class="hidden"><div class="page-head"><div class="eyebrow">DATA IMPORT</div><h1>データ読み込み</h1><p>選択した保存先に保存してある商品データを読み込みます。</p></div><div class="panel"><h2>JSONファイルを選択</h2><div class="notice">「ファイルを選択」から、基本設定で選択した保存先にある otoku-navigation-data.json を選んでください。読み込むと現在の商品データが置き換わります。</div><input id="importFile" type="file" accept=".json,application/json"><button class="btn btn-primary btn-block" id="importButton" style="margin-top:14px">選択したデータを読み込む</button><p id="importStatus" class="status" role="status"></p></div></section>
+   <section data-view="cloud" class="hidden"><div class="page-head"><div class="eyebrow">DATA BACKUP</div><h1>バックアップ</h1><p>商品データは自動保存されています。JSONファイルを別の保存先にも保管できます。</p></div><div class="panel"><h2>バックアップ保存</h2><div class="notice">バックアップ先は購入者自身で選択します。クラウドへの直接接続・自動同期は行いません。共有メニューまたはファイル保存画面で、実際の保存先を確認してください。</div><button class="btn btn-primary btn-block" id="exportButton">バックアップを保存する</button><p class="hint">保存ファイル名：otoku-navigation-data.json</p><p id="lastBackupStatus" class="hint"></p><p id="exportStatus" class="status" role="status"></p></div></section>
+   <section data-view="sync" class="hidden"><div class="page-head"><div class="eyebrow">DATA IMPORT</div><h1>データ読み込み</h1><p>選択した保存先に保存してある商品データを読み込みます。</p></div><div class="panel"><h2>JSONファイルを選択</h2><div class="notice">バックアップした otoku-navigation-data.json を選択して復元します。読み込むと現在の商品データが置き換わるため、復元前に現在のデータもバックアップしてください。</div><input id="importFile" type="file" accept=".json,application/json"><button class="btn btn-primary btn-block" id="importButton" style="margin-top:14px">選択したデータを読み込む</button><p id="importStatus" class="status" role="status"></p></div></section>
    <section data-view="store" class="hidden"><div class="page-head"><div class="eyebrow">STORE PAGE</div><h1>商品ページ</h1><p>公開設定になっている商品の表示内容を確認できます。</p></div><div class="panel"><div class="toggle-line"><div><strong style="font-size:13px">公開商品</strong><div class="hint">商品管理で「商品ページへの表示」をONにした商品です。</div></div><span id="publishedCount" class="tag">0件</span></div><div id="storePreviewList"></div></div><div class="notice">ここは管理画面内の表示確認です。一般公開ページへの反映機能は別途接続が必要です。</div></section>
-   <section data-view="settings" class="hidden"><div class="page-head"><div class="eyebrow">BASIC SETTINGS</div><h1>基本設定</h1><p>商品データの保存先を1つ選択します。</p></div><div class="panel"><h2>保存先の選択</h2><p style="font-size:13px;line-height:1.8;color:var(--muted)">標準はiCloud Driveです。利用する保存先を1つ選んでください。Google Drive・Dropbox・その他のアカウント取得や利用設定は購入者自身で行います。</p><div class="field" style="margin-top:14px"><label for="storageProvider">保存先（1つだけ選択）</label><select id="storageProvider"><option value="icloud">iCloud Drive（標準）</option><option value="google">Google Drive</option><option value="dropbox">Dropbox</option><option value="other">その他</option></select></div><div class="field hidden" id="otherStorageField" style="margin-top:12px"><label for="otherStorageName">利用する保存サービス名</label><input id="otherStorageName" maxlength="80" placeholder="保存サービス名を入力"></div><p id="storageStatus" class="status" role="status" aria-live="polite"></p><div class="notice" style="margin-top:14px">iCloud Driveを選ぶと「データ保存」画面のボタンからiPhone/iPadの共有メニューを開き、「ファイルに保存」→「iCloud Drive」を選んで保存できます。Apple IDログインやCloudKit連携は不要です。Google Drive・Dropbox・その他は購入者自身でアカウントと保存環境を準備し、書き出したJSONファイルを各サービス側で保存してください。アプリから各クラウドへの直接接続・自動同期は行いません。読み込みは保存先からJSONファイルを選択します。</div><p class="hint">保存ファイル：otoku-navigation-data.json</p></div></section>
+   <section data-view="settings" class="hidden"><div class="page-head"><div class="eyebrow">BASIC SETTINGS</div><h1>基本設定</h1><p>商品データの保存先を1つ選択します。</p></div><div class="panel"><h2>保存先の選択</h2><p style="font-size:13px;line-height:1.8;color:var(--muted)">バックアップ保存先は購入者自身が選択します。選択するまでは未設定です。Google Drive・Dropbox・その他のアカウント取得や利用設定は購入者自身で行います。</p><div class="field" style="margin-top:14px"><label for="storageProvider">バックアップ保存先（1つ選択）</label><select id="storageProvider"><option value="">未設定（バックアップ時に設定）</option><option value="icloud">iCloud Drive</option><option value="google">Google Drive</option><option value="dropbox">Dropbox</option><option value="other">その他</option></select></div><div class="field hidden" id="otherStorageField" style="margin-top:12px"><label for="otherStorageName">利用する保存サービス名</label><input id="otherStorageName" maxlength="80" placeholder="保存サービス名を入力"></div><p id="storageStatus" class="status" role="status" aria-live="polite"></p><div class="notice" style="margin-top:14px">保存先を選択すると、バックアップ時に共有メニュー・ファイル保存画面へ進みます。実際の保存場所は購入者自身で確認してください。Google Drive・Dropbox・その他は購入者自身でアカウントと保存環境を準備します。アプリから各クラウドへの直接接続・自動同期は行いません。復元時は保存先からJSONファイルを選択します。</div><p class="hint">保存ファイル：otoku-navigation-data.json</p></div></section>
   </main>
  </div>
 </div>
@@ -93,37 +93,14 @@ const categories={
 "🎮 趣味・エンタメ":["ゲーム","ホビー","書籍","音楽・映像"],
 "👶 キッズ・ベビー":["ベビー用品","子ども用品","マタニティ"]
 };
-const $=id=>document.getElementById(id);let products=[];let editingId=null;let imageData="";let isSavingProduct=false;let isProcessingImage=false;let isDeletingProduct=false;let isExportingData=false;let isImportingData=false;
-async function exportData(options={}){
- if(isExportingData)return false;
- isExportingData=true;
- const status=$(options.silent?"formStatus":"exportStatus");
- const controls=[$("exportButton"),$("newProductButton"),$("importButton"),$("productForm").querySelector('button[type="submit"]')];
- controls.forEach(button=>{if(button)button.disabled=true;});
- try{
-  const preference=getStoragePreference();
-  const providerNames={icloud:"iCloud Drive",google:"Google Drive",dropbox:"Dropbox",other:preference.otherName||"指定した保存先"};
-  const providerName=providerNames[preference.provider]||"指定した保存先";
-  const payload={version:1,updatedAt:new Date().toISOString(),products};
-  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
-  if(blob.size>50*1024*1024){status.textContent="データが50MBを超えているため保存できません。商品画像のサイズや登録数を見直してください。";return false;}
-  const file=new File([blob],"otoku-navigation-data.json",{type:"application/json"});
-  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-   await navigator.share({files:[file],title:"おトク発見ナビの商品データ",text:providerName+"を保存先に選択してください。"});
-   status.textContent=providerName+"への保存操作を共有メニューから完了してください。";
-   return true;
-  }
-  const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="otoku-navigation-data.json";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
-  status.textContent="JSONファイルを書き出しました。ダウンロードしたファイルを"+providerName+"に保存してください。";
-  return true;
- }catch(e){
-  if(e&&e.name==="AbortError"){status.textContent="保存先の選択がキャンセルされました。商品データは画面上に残っています。もう一度「追加して保存」を押してください。";return false;}
-  status.textContent="保存に失敗しました："+(e.message||"不明なエラー");return false;
- }finally{
-  isExportingData=false;
-  controls.forEach(button=>{if(button)button.disabled=isSavingProduct||isDeletingProduct||isProcessingImage;});
- }
-}
+const $=id=>document.getElementById(id);let products=[];let editingId=null;let imageData="";let isSavingProduct=false;let isProcessingImage=false;let isDeletingProduct=false;let isExportingData=false;let isImportingData=false;let databasePromise=null;
+const DB_NAME="otoku-navigation-local",DB_VERSION=1,DB_STORE="appData",PRODUCT_RECORD_KEY="products",BACKUP_TIME_KEY="otoku-navigation-last-backup";
+function openDatabase(){if(databasePromise)return databasePromise;databasePromise=new Promise((resolve,reject)=>{if(!("indexedDB" in window)){reject(new Error("このブラウザはIndexedDBに対応していません。"));return;}const request=indexedDB.open(DB_NAME,DB_VERSION);request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(DB_STORE))db.createObjectStore(DB_STORE,{keyPath:"key"});};request.onsuccess=()=>{const db=request.result;db.onversionchange=()=>db.close();resolve(db);};request.onerror=()=>reject(request.error||new Error("データベースを開けませんでした。"));request.onblocked=()=>reject(new Error("別のタブでデータベースを使用中です。ほかのタブを閉じて再試行してください。"));});return databasePromise;}
+async function loadProductsFromDatabase(){const db=await openDatabase();return new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,"readonly"),request=tx.objectStore(DB_STORE).get(PRODUCT_RECORD_KEY);request.onsuccess=()=>{const v=request.result;resolve(v&&Array.isArray(v.products)?v.products:[]);};request.onerror=()=>reject(request.error||new Error("商品データを読み込めませんでした。"));tx.onabort=()=>reject(tx.error||new Error("読み込み処理が中断されました。"));});}
+async function saveProductsToDatabase(items){const db=await openDatabase(),record={key:PRODUCT_RECORD_KEY,products:items,updatedAt:new Date().toISOString()};return new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,"readwrite");tx.objectStore(DB_STORE).put(record);tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error||new Error("商品データを保存できませんでした。"));tx.onabort=()=>reject(tx.error||new Error("保存処理が中断されました。"));});}
+function getStoragePreference(){try{const v=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(v&&["icloud","google","dropbox","other"].includes(v.provider))return v;}catch(e){}return {provider:"",otherName:""};}
+async function exportData(){if(isExportingData)return false;const preference=getStoragePreference();if(!preference.provider){showPage("settings");$("storageStatus").textContent="バックアップ保存先が未設定です。保存先を選択してください。";return false;}if(preference.provider==="other"&&!preference.otherName){showPage("settings");$("storageStatus").textContent="「その他」を選択した場合は、保存サービス名を入力してください。";$("otherStorageName").focus();return false;}isExportingData=true;const status=$("exportStatus"),button=$("exportButton");if(button)button.disabled=true;try{const names={icloud:"iCloud Drive",google:"Google Drive",dropbox:"Dropbox",other:preference.otherName},providerName=names[preference.provider];const blob=new Blob([JSON.stringify({version:1,updatedAt:new Date().toISOString(),products},null,2)],{type:"application/json"});if(blob.size>50*1024*1024)throw new Error("データが50MBを超えているためバックアップできません。商品画像のサイズや登録数を見直してください。");const file=new File([blob],"otoku-navigation-data.json",{type:"application/json"});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"おトク発見ナビのバックアップ",text:providerName+"など、希望する保存先を共有メニューで選択してください。"});localStorage.setItem(BACKUP_TIME_KEY,new Date().toISOString());updateBackupStatus();status.textContent="共有メニューを閉じました。"+providerName+"など、選択した保存先にファイルが保存されたことを確認してください。";return true;}const url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="otoku-navigation-data.json";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);localStorage.setItem(BACKUP_TIME_KEY,new Date().toISOString());updateBackupStatus();status.textContent="JSONファイルを書き出しました。ダウンロードしたファイルを"+providerName+"に保存してください。";return true;}catch(e){if(e&&e.name==="AbortError"){status.textContent="バックアップ操作がキャンセルされました。商品データはIndexedDBに保存されています。";return false;}status.textContent="バックアップに失敗しました："+(e.message||"不明なエラー");return false;}finally{isExportingData=false;if(button)button.disabled=isSavingProduct||isDeletingProduct||isImportingData||isProcessingImage;}}
+function updateBackupStatus(){const el=$("lastBackupStatus");if(!el)return;try{const v=localStorage.getItem(BACKUP_TIME_KEY);el.textContent=v?"この端末での最終バックアップ操作："+new Date(v).toLocaleString("ja-JP"):"バックアップ履歴はありません。";}catch(e){el.textContent="";}}
 async function importData(){
  if(isImportingData||isExportingData||isDeletingProduct||isSavingProduct||isProcessingImage)return;
  const file=$("importFile").files[0];
@@ -157,7 +134,7 @@ async function importData(){
    return {...p,id:p.id,name:p.name.trim(),description:p.description,image:p.image,shops,published:p.published};
   });
   if(!confirm(imported.length+"件の商品データを読み込みます。現在の商品データは置き換わります。よろしいですか？"))return;
-  products=imported;renderProducts();$("importStatus").textContent=products.length+"件の商品データを読み込みました。";
+  await saveProductsToDatabase(imported);products=imported;renderProducts();$("importStatus").textContent=products.length+"件の商品データを読み込み、端末内に保存しました。";
  }catch(e){$("importStatus").textContent="読み込みに失敗しました："+e.message;}
  finally{isImportingData=false;button.disabled=false;lockedControls.forEach(control=>{if(control)control.disabled=isSavingProduct||isDeletingProduct||isProcessingImage||isExportingData;});document.querySelectorAll("#productList button").forEach(control=>{control.disabled=isSavingProduct||isDeletingProduct||isProcessingImage||isExportingData;});}
 }
@@ -176,8 +153,8 @@ function renderProducts(){const list=$("productList");$("productCount").textCont
   products=products.filter(x=>x.id!==p.id);renderProducts();
   document.querySelectorAll("#productList button").forEach(button=>button.disabled=true);
   $("productStatus").textContent="削除内容を保存しています…";
-  const saved=await exportData();
-  if(saved){$("productStatus").textContent="商品を削除しました。共有メニューで選択した保存先への保存を完了してください。";}
+  const saved=await saveProductsToDatabase(products);
+  if(saved){$("productStatus").textContent="商品を削除し、端末内に自動保存しました。必要に応じてJSONバックアップを作成してください。";}
   else{products=previousProducts;renderProducts();$("productStatus").textContent="保存が完了しなかったため、削除を取り消して元に戻しました。";}
  }catch(error){
   products=previousProducts;renderProducts();
@@ -194,8 +171,8 @@ $("mainCategory").addEventListener("change",()=>{const subs=categories[$("mainCa
 $("productImage").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;if(!file.type.startsWith("image/")){alert("画像ファイルを選択してください。");e.target.value="";return;}if(file.size>15*1024*1024){alert("画像は15MB以下のファイルを選択してください。");e.target.value="";return;}isProcessingImage=true;const submit=$("productForm").querySelector('button[type="submit"]');const imageInput=$("productImage");const cancelButton=$("cancelProduct");submit.disabled=true;imageInput.disabled=true;cancelButton.disabled=true;const imageLockedControls=[$("newProductButton"),$("addShopLink"),...document.querySelectorAll(".nav,[data-go],#productList button")];imageLockedControls.forEach(control=>control.disabled=true);try{const bitmap=await createImageBitmap(file);const max=1600,scale=Math.min(1,max/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext("2d");ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();imageData=canvas.toDataURL("image/jpeg",0.82);if(imageData.length>2*1024*1024)throw new Error("圧縮後の画像が大きすぎます。別の画像を選択してください。");$("imagePreview").src=imageData;$("imagePreview").classList.remove("hidden");}catch(err){imageData="";$("imagePreview").src="";$("imagePreview").classList.add("hidden");alert("画像を処理できませんでした："+err.message);e.target.value="";}finally{isProcessingImage=false;imageInput.disabled=false;cancelButton.disabled=isSavingProduct||isDeletingProduct||isExportingData||isImportingData;imageLockedControls.forEach(control=>{control.disabled=isSavingProduct||isDeletingProduct||isExportingData||isImportingData;});submit.disabled=isSavingProduct||isDeletingProduct||isExportingData||isImportingData;}});
 document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.go)));
-$("previewButton").addEventListener("click",()=>{$("startScreen").classList.add("hidden");$("appScreen").classList.remove("hidden");showPage("home");});
-const STORAGE_KEY="otoku-navigation-storage-provider";function getStoragePreference(){try{const v=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(v&&["icloud","google","dropbox","other"].includes(v.provider))return v;}catch(e){}return {provider:"icloud",otherName:""};}function updateExportLabel(){const button=$("exportButton");if(!button)return;const v=getStoragePreference();button.textContent=v.provider==="icloud"?"iCloud Driveに保存する":"商品データを書き出す";}function loadStoragePreference(){const saved=getStoragePreference();$("storageProvider").value=saved.provider;$("otherStorageName").value=typeof saved.otherName==="string"?saved.otherName:"";$("otherStorageField").classList.toggle("hidden",saved.provider!=="other");updateExportLabel();}function saveStoragePreference(){const provider=$("storageProvider").value,otherName=$("otherStorageName").value.trim();try{localStorage.setItem(STORAGE_KEY,JSON.stringify({provider,otherName}));$("storageStatus").textContent="保存先の設定をこの端末のブラウザに保存しました。";}catch(e){$("storageStatus").textContent="設定を保存できませんでした。このブラウザでは設定が保持されない場合があります。";}updateExportLabel();}$("storageProvider").addEventListener("change",()=>{$("otherStorageField").classList.toggle("hidden",$("storageProvider").value!=="other");saveStoragePreference();});$("otherStorageName").addEventListener("change",saveStoragePreference);loadStoragePreference();$("exportButton").addEventListener("click",exportData);$("importButton").addEventListener("click",importData);
+$("previewButton").addEventListener("click",async()=>{const button=$("previewButton");button.disabled=true;button.textContent="商品データを読み込み中…";try{products=await loadProductsFromDatabase();renderProducts();$("startScreen").classList.add("hidden");$("appScreen").classList.remove("hidden");showPage("home");$("cloudStatus").textContent="自動";updateBackupStatus();}catch(error){alert("端末内の商品データを読み込めませんでした："+error.message+"\nデータを保護するため管理画面を開きませんでした。");}finally{button.disabled=false;button.textContent="管理画面を開く";}});
+const STORAGE_KEY="otoku-navigation-storage-provider";function updateExportLabel(){const button=$("exportButton");if(button)button.textContent="バックアップを保存する";}function loadStoragePreference(){const saved=getStoragePreference();$("storageProvider").value=saved.provider;$("otherStorageName").value=typeof saved.otherName==="string"?saved.otherName:"";$("otherStorageField").classList.toggle("hidden",saved.provider!=="other");updateExportLabel();}function saveStoragePreference(){const provider=$("storageProvider").value,otherName=$("otherStorageName").value.trim();if(provider==="other"&&!otherName){$("storageStatus").textContent="利用する保存サービス名を入力してください。";return;}try{if(provider)localStorage.setItem(STORAGE_KEY,JSON.stringify({provider,otherName}));else localStorage.removeItem(STORAGE_KEY);$("storageStatus").textContent=provider?"バックアップ保存先を設定しました。":"バックアップ保存先は未設定です。";}catch(e){$("storageStatus").textContent="設定を保存できませんでした。このブラウザでは設定が保持されない場合があります。";}updateExportLabel();}$("storageProvider").addEventListener("change",()=>{$("otherStorageField").classList.toggle("hidden",$("storageProvider").value!=="other");saveStoragePreference();});$("otherStorageName").addEventListener("change",saveStoragePreference);loadStoragePreference();updateBackupStatus();$("exportButton").addEventListener("click",exportData);$("importButton").addEventListener("click",importData);
 $("newProductButton").addEventListener("click",()=>{resetForm();showPage("add");});
 $("addShopLink").addEventListener("click",()=>addShopRow());
 $("cancelProduct").addEventListener("click",()=>showPage("products"));
@@ -214,9 +191,9 @@ $("productForm").addEventListener("submit",async e=>{
   const item={id:editingId||crypto.randomUUID(),name,mainCategory:main,subCategory:sub,description:$("description").value.trim(),image:imageData,shops,published:$("isPublished").checked};
   if(editingId){products=products.map(p=>p.id===editingId?item:p);}else{products.push(item);editingId=item.id;}
   renderProducts();
-  const saved=await exportData({silent:true});
+  const saved=await saveProductsToDatabase(products);
   if(saved){
-   $("formStatus").textContent="商品を追加・更新しました。共有メニューで指定した保存先への保存を完了してください。";
+   $("formStatus").textContent="商品を追加・更新し、端末内に自動保存しました。";
    setTimeout(()=>showPage("products"),1200);
   }else{
    $("formStatus").textContent="保存が完了していません。入力内容は画面上に残っています。もう一度「追加して保存」を押してください。";
