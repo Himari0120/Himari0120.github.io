@@ -27,16 +27,24 @@ export async function loadAppState() {
     return await new Promise((resolve, reject) => {
       const tx = db.transaction(STORE, "readonly");
       const request = tx.objectStore(STORE).get("state");
-      request.onsuccess = () => resolve(request.result?.value || {
-        version: 1,
-        products: [],
-        settings: {
-          title: "おトク発見ナビ",
-          visitorLanguage: "ja",
-          purchaserLanguage: "ja",
-          backupDestination: ""
+      request.onsuccess = () => {
+        if (request.result) {
+          // Preserve malformed stored values so the caller can fail closed
+          // instead of silently replacing potentially recoverable data.
+          resolve(request.result.value);
+          return;
         }
-      });
+        resolve({
+          version: 1,
+          products: [],
+          settings: {
+            title: "おトク発見ナビ",
+            visitorLanguage: "ja",
+            purchaserLanguage: "ja",
+            backupDestination: ""
+          }
+        });
+      };
       request.onerror = () => reject(request.error);
     });
   } finally {
