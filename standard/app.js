@@ -181,6 +181,7 @@ function resetProductForm() {
   $("productDialogTitle").textContent = "商品を追加";
   $("imagePreview").hidden = true;
   $("imagePreview").removeAttribute("src");
+  $("removeProductImage").hidden = true;
   editingImage = "";
   setStatus("productFormStatus", "");
   fillSubcategories("productMain", "productSub", false);
@@ -205,7 +206,7 @@ function editProduct(id) {
   $("otherStoreName").value = product.otherStoreName || "";
   $("otherUrl").value = product.otherUrl || "";
   editingImage = product.image || "";
-  if (editingImage) { $("imagePreview").src = editingImage; $("imagePreview").hidden = false; }
+  if (editingImage) { $("imagePreview").src = editingImage; $("imagePreview").hidden = false; $("removeProductImage").hidden = false; }
   openDialog("productDialog");
 }
 async function deleteProduct(id) {
@@ -325,6 +326,7 @@ function validImportedProduct(product) {
   if (typeof product.mainCategory !== "string" || !Object.hasOwn(categoryData, product.mainCategory)) return false;
   if (typeof product.subCategory !== "string" || !categoryData[product.mainCategory].includes(product.subCategory)) return false;
   if (typeof product.description !== "string" || typeof product.image !== "string") return false;
+  if (product.image && !product.image.startsWith("data:image/")) return false;
   for (const field of ["amazonUrl", "rakutenUrl", "otherUrl"]) {
     if (typeof product[field] !== "string" || (product[field] && !safeUrl(product[field]))) return false;
   }
@@ -338,7 +340,7 @@ async function importBackup(file) {
     if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.products) || typeof parsed.updatedAt !== "string") {
       throw new Error("バックアップJSONの形式が正しくありません。");
     }
-    if (!parsed.products.every(validImportedProduct)) throw new Error("商品データに不正な項目があります。復元を中止しました。");
+    if (!parsed.products.every(validImportedProduct)) throw new Error("商品データに不正な項目があります。復元を中止しました.");\n    if (new Set(parsed.products.map(product => product.id)).size !== parsed.products.length) throw new Error("商品IDが重複しています。復元を中止しました。");
     if (parsed.products.length > 10000) throw new Error("商品件数が上限を超えています。");
     if (!confirm("現在の登録商品をすべて置き換えて、" + parsed.products.length + "件の商品を復元します。よろしいですか？")) return;
     const previous = state.products;
@@ -373,7 +375,7 @@ function bindEvents() {
   $("emptyAdd").addEventListener("click", addProduct);
   $("openSettings").addEventListener("click", openSettings);
   $("productForm").addEventListener("submit", submitProduct);
-  $("productImage").addEventListener("change", async event => {
+  $("removeProductImage").addEventListener("click", () => {\n    editingImage = "";\n    $("productImage").value = "";\n    $("imagePreview").removeAttribute("src");\n    $("imagePreview").hidden = true;\n    $("removeProductImage").hidden = true;\n  });\n  $("productImage").addEventListener("change", async event => {
     const file = event.target.files[0];
     if (!file) return;
     try {
