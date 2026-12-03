@@ -212,9 +212,16 @@ function editProduct(id) {
 async function deleteProduct(id) {
   const product = state.products.find(item => item.id === id);
   if (!product || !confirm("「" + product.name + "」を削除しますか？")) return;
-  state.products = state.products.filter(item => item.id !== id);
-  try { await persist(); renderProducts(); notify("商品を削除しました。"); }
-  catch (error) { notify(error.message || "削除を保存できませんでした。", true); }
+  const previous = state.products;
+  state.products = previous.filter(item => item.id !== id);
+  try {
+    await persist();
+    renderProducts();
+    notify("商品を削除しました。");
+  } catch (error) {
+    state.products = previous;
+    notify(error.message || "削除を保存できませんでした。", true);
+  }
 }
 async function submitProduct(event) {
   event.preventDefault();
@@ -280,8 +287,9 @@ async function saveSettings() {
   if (destination === "other" && !otherName) {
     setStatus("settingsStatus", "バックアップ先のサービス名を入力してください。", true); return;
   }
+  const previous = state.settings;
   state.settings = {
-    ...state.settings,
+    ...previous,
     title: $("settingTitle").value.trim() || "おトク発見ナビ",
     visitorLanguage: $("visitorLanguage").value,
     purchaserLanguage: $("purchaserLanguage").value,
@@ -293,7 +301,10 @@ async function saveSettings() {
     $("siteTitle").textContent = state.settings.title;
     setStatus("settingsStatus", "設定を保存しました。");
     notify("設定を保存しました。");
-  } catch { setStatus("settingsStatus", "設定を保存できませんでした。", true); }
+  } catch {
+    state.settings = previous;
+    setStatus("settingsStatus", "設定を保存できませんでした。変更内容は保存されていません。", true);
+  }
 }
 function backupDestinationName() {
   return state.settings.backupDestination === "other"
@@ -341,7 +352,7 @@ async function importBackup(file) {
     if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.products) || typeof parsed.updatedAt !== "string") {
       throw new Error("バックアップJSONの形式が正しくありません。");
     }
-    if (!parsed.products.every(validImportedProduct)) throw new Error("商品データに不正な項目があります。復元を中止しました.");
+    if (!parsed.products.every(validImportedProduct)) throw new Error("商品データに不正な項目があります。復元を中止しました。");
     if (new Set(parsed.products.map(product => product.id)).size !== parsed.products.length) throw new Error("商品IDが重複しています。復元を中止しました。");
     if (parsed.products.length > 10000) throw new Error("商品件数が上限を超えています。");
     if (!confirm("現在の登録商品をすべて置き換えて、" + parsed.products.length + "件の商品を復元します。よろしいですか？")) return;
