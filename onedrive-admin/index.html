@@ -201,7 +201,7 @@ $("productForm").addEventListener("submit",async e=>{
   const saved=await saveProductsToDatabase(products);
   if(saved){
    $("formStatus").textContent="商品を追加・更新し、端末内に自動保存しました。";
-   const savedId=item.id;setTimeout(()=>{if(editingId===savedId&&!$("add").classList.contains("hidden"))showPage("products");},1200);
+   const savedId=item.id;setTimeout(()=>{if(editingId===savedId&&!document.querySelector('[data-view="add"]').classList.contains("hidden"))showPage("products");},1200);
   }else{
    $("formStatus").textContent="保存が完了していません。入力内容は画面上に残っています。もう一度「追加して保存」を押してください。";
   }
