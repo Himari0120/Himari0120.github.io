@@ -190,6 +190,9 @@ $("productForm").addEventListener("submit",async e=>{
  isSavingProduct=true;
  const submitButton=$("productForm").querySelector('button[type="submit"]');
  const previousProducts=products.slice(),previousEditingId=editingId;
+ const saveLockedControls=[...document.querySelectorAll("#appScreen button,#appScreen input,#appScreen select,#appScreen textarea")];
+ const saveDisabledStates=new Map(saveLockedControls.map(control=>[control,control.disabled]));
+ saveLockedControls.forEach(control=>control.disabled=true);
  submitButton.disabled=true;
  try{
   const item={id:editingId||crypto.randomUUID(),name,mainCategory:main,subCategory:sub,description:$("description").value.trim(),image:imageData,shops,published:$("isPublished").checked};
@@ -207,8 +210,8 @@ $("productForm").addEventListener("submit",async e=>{
   $("formStatus").textContent="端末内への保存に失敗したため、商品一覧は変更前に戻しました。入力内容はフォームに残っています。もう一度保存してください。詳細："+(error.message||"不明なエラー");
  }finally{
   isSavingProduct=false;
-  submitButton.disabled=false;
-  document.querySelectorAll(".nav,[data-go]").forEach(control=>{control.disabled=isSavingProduct||isDeletingProduct||isImportingData||isExportingData||isProcessingImage;});
+  saveDisabledStates.forEach((wasDisabled,control)=>{if(control.isConnected)control.disabled=wasDisabled;});
+  document.querySelectorAll("#productList button").forEach(control=>{control.disabled=isDeletingProduct||isImportingData||isExportingData||isProcessingImage;});
  }
 });
 </script>
