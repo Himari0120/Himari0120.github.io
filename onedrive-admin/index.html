@@ -120,8 +120,8 @@ async function importData(){
   const ids=new Set();
   const imported=data.products.map((p,index)=>{
    if(!p||typeof p!=="object"||Array.isArray(p))throw new Error((index+1)+"件目の商品データが正しくありません。");
-   if(typeof p.id!=="string"||!p.id.trim()||p.id.length>128||ids.has(p.id))throw new Error((index+1)+"件目の商品IDが不正、または重複しています。");
-   ids.add(p.id);
+   if(typeof p.id!=="string"||!p.id.trim()||p.id.trim().length>128||ids.has(p.id.trim()))throw new Error((index+1)+"件目の商品IDが不正、または重複しています。");
+   const productId=p.id.trim();ids.add(productId);
    if(typeof p.name!=="string"||!p.name.trim()||p.name.length>120)throw new Error((index+1)+"件目の商品名が不正です。");
    if(typeof p.mainCategory!=="string"||!Object.prototype.hasOwnProperty.call(categories,p.mainCategory)||typeof p.subCategory!=="string"||!categories[p.mainCategory].includes(p.subCategory))throw new Error((index+1)+"件目の商品カテゴリーが不正です。");
    if(typeof p.description!=="string"||p.description.length>3000)throw new Error((index+1)+"件目の商品説明が不正です。");
@@ -134,7 +134,7 @@ async function importData(){
     if(parsed.protocol!=="https:")throw new Error((index+1)+"件目のショップURLはhttps://で始まる必要があります。");
     return {name:shop.name.trim(),url:parsed.href};
    });
-   return {...p,id:p.id,name:p.name.trim(),description:p.description,image:p.image,shops,published:p.published};
+   return {id:productId,name:p.name.trim(),mainCategory:p.mainCategory,subCategory:p.subCategory,description:p.description,image:p.image,shops,published:p.published};
   });
   if(!confirm(imported.length+"件の商品データを読み込みます。現在の商品データは置き換わります。よろしいですか？"))return;
   await saveProductsToDatabase(imported);products=imported;renderProducts();$("importStatus").textContent=products.length+"件の商品データを読み込み、端末内に保存しました。";
