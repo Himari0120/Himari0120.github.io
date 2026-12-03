@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>おトク発見ナビ｜通常版</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="site-header">
+  <div><p class="eyebrow">PURCHASER EDITION</p><h1 id="siteTitle">おトク発見ナビ</h1><p class="tagline">お気に入りの商品を、すっきり管理。</p></div>
+  <button id="openSettings" class="subtle" type="button">設定・バックアップ</button>
+</header>
+<main>
+  <section class="intro"><div><h2>商品管理</h2><p>商品データはこのブラウザ内のIndexedDBに自動保存されます。</p></div><button id="addProduct" type="button">＋ 商品を追加</button></section>
+  <section class="toolbar">
+    <input id="search" type="search" placeholder="商品名・説明で検索" aria-label="商品検索">
+    <select id="mainFilter" aria-label="大カテゴリー"><option value="">すべての大カテゴリー</option></select>
+    <select id="subFilter" aria-label="中カテゴリー"><option value="">すべての中カテゴリー</option></select>
+    <select id="storeFilter" aria-label="販売先"><option value="">すべての販売先</option><option value="amazon">Amazon</option><option value="rakuten">楽天市場</option><option value="other">その他</option></select>
+    <select id="sort" aria-label="並び替え"><option value="updated">更新が新しい順</option><option value="name">商品名順</option><option value="created">登録が古い順</option></select>
+  </section>
+  <p id="resultCount" class="muted" aria-live="polite">0件</p>
+  <section id="productGrid" class="product-grid"></section>
+  <section id="emptyState" class="empty-state"><h3>商品はまだ登録されていません</h3><p>「商品を追加」から最初の商品を登録できます。</p><button id="emptyAdd" type="button">商品を追加する</button></section>
+</main>
+
+<dialog id="productDialog">
+  <form id="productForm" method="dialog" class="dialog-form">
+    <div class="dialog-heading"><h2 id="productDialogTitle">商品を追加</h2><button class="icon-button" type="button" data-close="productDialog" aria-label="閉じる">×</button></div>
+    <input id="productId" type="hidden">
+    <label>商品名<input id="productName" maxlength="120" required></label>
+    <div class="two-columns">
+      <label>大カテゴリー<select id="productMain" required><option value="">選択してください</option></select></label>
+      <label>中カテゴリー<select id="productSub" required><option value="">先に大カテゴリーを選択</option></select></label>
+    </div>
+    <label>商品説明<textarea id="productDescription" rows="4" maxlength="2000"></textarea></label>
+    <label>商品画像<input id="productImage" type="file" accept="image/*"><span class="hint">画像はこのブラウザ内に保存されます。</span></label>
+    <img id="imagePreview" class="image-preview" alt="商品画像プレビュー" hidden>
+    <div class="section-label">販売先リンク（1つ以上）</div>
+    <label>Amazon URL<input id="amazonUrl" type="url" placeholder="https://..."></label>
+    <label>楽天市場 URL<input id="rakutenUrl" type="url" placeholder="https://..."></label>
+    <label>その他販売店名<input id="otherStoreName" maxlength="80"></label>
+    <label>その他 URL<input id="otherUrl" type="url" placeholder="https://..."></label>
+    <p id="productFormStatus" class="status" role="status"></p>
+    <div class="dialog-actions"><button class="subtle" type="button" data-close="productDialog">キャンセル</button><button type="submit">保存する</button></div>
+  </form>
+</dialog>
+
+<dialog id="settingsDialog">
+  <section class="dialog-form">
+    <div class="dialog-heading"><h2>設定・バックアップ</h2><button class="icon-button" type="button" data-close="settingsDialog" aria-label="閉じる">×</button></div>
+    <label>サイト名<input id="settingTitle" maxlength="80"></label>
+    <div class="two-columns">
+      <label>閲覧者用の言語<select id="visitorLanguage"><option value="ja">日本語</option><option value="en">English</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="ko">한국어</option></select></label>
+      <label>購入者用の言語<select id="purchaserLanguage"><option value="ja">日本語</option><option value="en">English</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="ko">한국어</option></select></label>
+    </div>
+    <label>バックアップ先<select id="backupDestination"><option value="">選択してください</option><option value="iCloud Drive">iCloud Drive</option><option value="Google Drive">Google Drive</option><option value="Dropbox">Dropbox</option><option value="other">その他</option></select></label>
+    <label id="otherDestinationWrap" hidden>利用するサービス名<input id="otherDestinationName" maxlength="80" placeholder="サービス名を入力"></label>
+    <p class="hint">クラウドへの保存・同期は自動では行いません。バックアップファイルを選択したサービスへご自身で保存してください。</p>
+    <div class="divider"></div>
+    <h3>バックアップと復元</h3>
+    <p class="hint">ファイル名：otoku-navigation-data.json</p>
+    <div class="button-row"><button id="exportBackup" type="button">JSONをバックアップ</button><label class="file-button">JSONから復元<input id="importBackup" type="file" accept="application/json,.json" hidden></label></div>
+    <p id="settingsStatus" class="status" role="status"></p>
+    <div class="dialog-actions"><button class="subtle" type="button" data-close="settingsDialog">閉じる</button><button id="saveSettings" type="button">設定を保存</button></div>
+    <p class="warning">Safariのサイトデータ削除・端末初期化・ブラウザによるデータ消去で、保存データが失われる場合があります。定期的にJSONバックアップを作成してください。別端末との自動同期には対応していません。</p>
+  </section>
+</dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
